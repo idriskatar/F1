@@ -52,6 +52,32 @@
       "duration": 5812.0,
       "hz": 2,
       "generatedAt": "2026-11-26T19:00:34Z"
+    },
+    {
+      "year": 2026,
+      "round": 17,
+      "session": "R",
+      "name": "Singapore",
+      "country": "Singapore",
+      "circuit": "Singapore",
+      "file": "2026/r17-R.json.gz",
+      "bytes": 2303902,
+      "duration": 6212.1,
+      "hz": 2,
+      "generatedAt": "2026-11-29T07:37:31Z"
+    },
+    {
+      "year": 2026,
+      "round": 16,
+      "session": "R",
+      "name": "Bahrain",
+      "country": "Bahrain",
+      "circuit": "Kuala Lumpur",
+      "file": "2026/r16-R.json.gz",
+      "bytes": 2452050,
+      "duration": 6464.6,
+      "hz": 2,
+      "generatedAt": "2026-11-29T07:40:37Z"
     }
   ]
 }
