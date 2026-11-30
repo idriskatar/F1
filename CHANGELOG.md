@@ -2,6 +2,13 @@
 
 Bu dosya kullanıcıya görünen sürüm geçmişini tutar. Sürüm numarası `pubspec.yaml` ve `lib/core/app_info.dart` ile eşleşir.
 
+## [1.8.2] - 2026-11-30
+
+### Düzeltildi
+- Android APK, Flutter 3.50'nin ürettiği `build.gradle.kts` için de release imza yapılandırmasını uyguluyor.
+- Doğrulama adımı debug anahtarıyla imzalı APK'yi kesin olarak reddediyor; hatalı APK yayınlanmaz.
+- Kullanıcı arayüzü değişmedi.
+
 ## [1.8.1] - 2026-11-30
 
 ### Değiştirildi
