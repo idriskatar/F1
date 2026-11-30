@@ -221,6 +221,32 @@
       "duration": 5364.9,
       "hz": 2,
       "generatedAt": "2026-11-30T08:19:49Z"
+    },
+    {
+      "year": 2026,
+      "round": 4,
+      "session": "R",
+      "name": "United States",
+      "country": "United States",
+      "circuit": "Miami",
+      "file": "2026/r04-R.json.gz",
+      "bytes": 1888701,
+      "duration": 5690.7,
+      "hz": 2,
+      "generatedAt": "2026-11-30T08:25:55Z"
+    },
+    {
+      "year": 2026,
+      "round": 3,
+      "session": "R",
+      "name": "Japan",
+      "country": "Japan",
+      "circuit": "Suzuka",
+      "file": "2026/r03-R.json.gz",
+      "bytes": 2063123,
+      "duration": 5376.3,
+      "hz": 2,
+      "generatedAt": "2026-11-30T08:28:09Z"
     }
   ]
 }
