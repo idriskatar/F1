@@ -130,6 +130,32 @@
       "duration": 6754.6,
       "hz": 2,
       "generatedAt": "2026-11-30T05:02:02Z"
+    },
+    {
+      "year": 2026,
+      "round": 12,
+      "session": "R",
+      "name": "Netherlands",
+      "country": "Netherlands",
+      "circuit": "Zandvoort",
+      "file": "2026/r12-R.json.gz",
+      "bytes": 2116488,
+      "duration": 7555.2,
+      "hz": 2,
+      "generatedAt": "2026-11-30T05:16:02Z"
+    },
+    {
+      "year": 2026,
+      "round": 11,
+      "session": "R",
+      "name": "Hungary",
+      "country": "Hungary",
+      "circuit": "Hungaroring",
+      "file": "2026/r11-R.json.gz",
+      "bytes": 1457526,
+      "duration": 6062.6,
+      "hz": 2,
+      "generatedAt": "2026-11-30T05:18:10Z"
     }
   ]
 }
