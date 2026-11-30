@@ -472,9 +472,12 @@ void main() {
     await tester.tap(find.text('Test Grand Prix'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('replay-strategy-row-BBB')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('replay-strategy-row-BBB')));
+    final row = find.byKey(const Key('replay-strategy-row-BBB'));
+    expect(row, findsOneWidget);
+    Color colorOfRow() => ((tester.widget<InkWell>(row).child! as Container).decoration! as BoxDecoration).color!;
+    final before = colorOfRow();
+    await tester.tap(row);
     await tester.pumpAndSettle();
-    expect(find.text('B'), findsWidgets); // BBB seçilince telemetri başlığı "B" olur
+    expect(colorOfRow(), isNot(before)); // seçili satır vurgulanır
   });
 }
