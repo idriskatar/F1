@@ -28,3 +28,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+# Android/iOS'ta sqlite3 hazır ikilisini GitHub'dan indirmeyi denemez;
+# işletim sisteminin libsqlite3 kütüphanesi kullanılır. Masaüstü varsayılan kalır.
+hooks:
+  user_defines:
+    sqlite3:
+      source:
+        android: system
+        ios: system
+        default: sqlite3
