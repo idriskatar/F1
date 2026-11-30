@@ -247,6 +247,32 @@
       "duration": 5376.3,
       "hz": 2,
       "generatedAt": "2026-11-30T08:28:09Z"
+    },
+    {
+      "year": 2026,
+      "round": 2,
+      "session": "R",
+      "name": "China",
+      "country": "China",
+      "circuit": "Shanghai",
+      "file": "2026/r02-R.json.gz",
+      "bytes": 1708091,
+      "duration": 5683.4,
+      "hz": 2,
+      "generatedAt": "2026-11-30T08:31:18Z"
+    },
+    {
+      "year": 2026,
+      "round": 1,
+      "session": "R",
+      "name": "Australia",
+      "country": "Australia",
+      "circuit": "Melbourne",
+      "file": "2026/r01-R.json.gz",
+      "bytes": 1684618,
+      "duration": 5068.3,
+      "hz": 2,
+      "generatedAt": "2026-11-30T08:33:36Z"
     }
   ]
 }
