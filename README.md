@@ -4,18 +4,26 @@ Kişisel kullanım için hazırlanmış, premium koyu temalı Android/iOS ve Win
 
 ## İndir
 
-**En son sürüm: [v1.7.1](https://github.com/idriskatar/F1/releases/latest)**
+**En son sürüm: [v1.8.0](https://github.com/idriskatar/F1/releases/latest)**
 
 | Platform | Kurulum | Taşınabilir |
 | --- | --- | --- |
-| Windows | [F1-Tracker-Setup-v1.7.1.exe](https://github.com/idriskatar/F1/releases/download/v1.7.1/F1-Tracker-Setup-v1.7.1.exe) | [zip](https://github.com/idriskatar/F1/releases/download/v1.7.1/F1-Tracker-Windows-v1.7.1.zip) |
-| Linux | [f1-tracker_1.7.1_amd64.deb](https://github.com/idriskatar/F1/releases/download/v1.7.1/f1-tracker_1.7.1_amd64.deb) | [tar.gz](https://github.com/idriskatar/F1/releases/download/v1.7.1/F1-Tracker-Linux-v1.7.1.tar.gz) |
-| macOS | [F1-Tracker-v1.7.1.dmg](https://github.com/idriskatar/F1/releases/download/v1.7.1/F1-Tracker-v1.7.1.dmg) | [zip](https://github.com/idriskatar/F1/releases/download/v1.7.1/F1-Tracker-macOS-v1.7.1.zip) |
-| Android | [F1-Tracker-Android-v1.7.1.apk](https://github.com/idriskatar/F1/releases/download/v1.7.1/F1-Tracker-Android-v1.7.1.apk) | — |
+| Windows | [F1-Tracker-Setup-v1.8.0.exe](https://github.com/idriskatar/F1/releases/download/v1.8.0/F1-Tracker-Setup-v1.8.0.exe) | [zip](https://github.com/idriskatar/F1/releases/download/v1.8.0/F1-Tracker-Windows-v1.8.0.zip) |
+| Linux | [f1-tracker_1.8.0_amd64.deb](https://github.com/idriskatar/F1/releases/download/v1.8.0/f1-tracker_1.8.0_amd64.deb) | [tar.gz](https://github.com/idriskatar/F1/releases/download/v1.8.0/F1-Tracker-Linux-v1.8.0.tar.gz) |
+| macOS | [F1-Tracker-v1.8.0.dmg](https://github.com/idriskatar/F1/releases/download/v1.8.0/F1-Tracker-v1.8.0.dmg) | [zip](https://github.com/idriskatar/F1/releases/download/v1.8.0/F1-Tracker-macOS-v1.8.0.zip) |
+| Android | [F1-Tracker-Android-v1.8.0.apk](https://github.com/idriskatar/F1/releases/download/v1.8.0/F1-Tracker-Android-v1.8.0.apk) | — |
 
-Windows `setup.exe` kullanıcı bazında kurulum yapar; Linux `.deb` için `sudo apt install ./f1-tracker_1.7.1_amd64.deb`; macOS `.dmg` uygulamayı Applications klasörüne sürükleyerek kurulur.
+Windows `setup.exe` kullanıcı bazında kurulum yapar; Linux `.deb` için `sudo apt install ./f1-tracker_1.8.0_amd64.deb`; macOS `.dmg` uygulamayı Applications klasörüne sürükleyerek kurulur.
 
 Tüm sürümler ve notlar: [GitHub Releases](https://github.com/idriskatar/F1/releases) · [CHANGELOG](CHANGELOG.md)
+
+## Masaüstü görünümü
+
+![Ana sayfa](docs/screenshots/desktop-home.png)
+
+![Replay listesi — yarış ve sprint süzgeçleri](docs/screenshots/desktop-replay-list.png)
+
+![Replay oynatıcı](docs/screenshots/desktop-replay.png)
 
 ## Bu pakette
 
@@ -32,7 +40,8 @@ Tüm sürümler ve notlar: [GitHub Releases](https://github.com/idriskatar/F1/re
 - Hakkında (geliştirici: İdris KATAR), Gizlilik politikası ve Flutter'ın açık kaynak lisans ekranı.
 - Android sistem geri tuşu; açık yarış detayını kapatır, ana sekmeye döner ve Ana sayfadayken uygulamadan çıkar.
 - Beş sekmeli gezinme: telefonlarda alt gezinme çubuğu, masaüstünde (≥900 px) solda genişletilmiş gezinme rayı. Ayarlar, Hakkında, Gizlilik ve lisanslar menüden açılır.
-- Masaüstü klavye kısayolları: `Ctrl/Cmd+1..5` sekmeler, `Ctrl/Cmd+M` menü, `Esc` açık sayfayı kapatır ya da ana sayfaya döner. Pencere 1400×900 açılır, en az 1000×650 boyuta küçültülebilir.
+- Masaüstü klavye kısayolları: `Ctrl/Cmd+1..5` sekmeler, `Ctrl/Cmd+M` menü, `Esc` açık sayfayı kapatır ya da ana sayfaya döner. Replay oynatıcıda `Space` oynat/duraklat, `←`/`→` 10 sn, `Shift+←`/`Shift+→` 30 sn, `[`/`]` hız değiştirir.
+- Masaüstü penceresi ilk açılışta 1400×900 boyutunda ve ortada açılır; en az 1000×650 boyuta küçültülebilir. Son boyut, konum ve maximize durumu hatırlanır. Native başlık çubuğu seçilen temayla birlikte koyu/açık renge geçer.
 - Geniş ekran düzeni: ana sayfada yarış kartları ve puan durumları yan yana; takvim, haberler ve sonuçlarda iki sütunlu listeler; Ayarlar ekranında alt alta kartlar (MIT lisans metniyle, ayrı lisans ekranı yok). Mobil düzen aynen korunur.
 - Ücretsiz GitHub Actions Android APK, imzasız iOS simülatör ve Windows/Linux/macOS masaüstü derlemeleri.
 

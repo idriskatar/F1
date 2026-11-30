@@ -2,6 +2,13 @@
 
 Bu dosya kullanıcıya görünen sürüm geçmişini tutar. Sürüm numarası `pubspec.yaml` ve `lib/core/app_info.dart` ile eşleşir.
 
+## [1.8.0] - 2026-11-30
+
+### Değiştirildi
+- Masaüstü penceresinin son boyutu, konumu ve maximize durumu hatırlanıyor; konum ana ekran sınırlarına göre ayarlanıyor.
+- Native başlık çubuğu artık uygulama temasıyla senkron: açık temada beyaz, koyu/Pitwall temada koyu.
+- README'ye masaüstü ekran görüntüleri ve tüm klavye kısayolları eklendi.
+
 ## [1.7.1] - 2026-11-30
 
 ### Değiştirildi

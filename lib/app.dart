@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'core/desktop_window.dart';
 import 'core/theme/app_theme.dart';
 import 'data/remote/jolpica_repository.dart';
 import 'data/remote/news_repository.dart';
@@ -52,14 +55,18 @@ class _F1TrackerAppState extends State<F1TrackerApp> {
       final saved = prefs.getString('f1_tracker_theme');
       if (mounted && saved != null && {'dark', 'light', 'pitwall'}.contains(saved)) {
         setState(() => _themeId = saved);
+        unawaited(applyDesktopTitleBarTheme(saved));
       }
     } catch (_) {
       // Keep the default dark theme when platform preferences are unavailable.
     }
+    // Kayıtlı tema yoksa varsayılan koyu tema için de başlığı ayarla.
+    unawaited(applyDesktopTitleBarTheme(_themeId));
   }
 
   Future<void> _setTheme(String id) async {
     setState(() => _themeId = id);
+    unawaited(applyDesktopTitleBarTheme(id));
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('f1_tracker_theme', id);
