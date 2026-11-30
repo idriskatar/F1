@@ -1,0 +1,49 @@
+name: Monaco2026
+
+# Tek seferlik: 2026 Monaco GP (R6, Race) replay verisini üretir.
+# OpenF1 location verisi bu yarışta yetersiz olduğu için tool/replay/build_monaco2026.py
+# hız verisinden konum sentezler. Genel replay hattını (Build Replay Data) değiştirmez.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monaco2026-replay
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tool/replay/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r tool/replay/requirements.txt
+
+      - name: Build Monaco 2026 replay
+        run: python tool/replay/build_monaco2026.py
+
+      - name: Commit Monaco replay data
+        run: |
+          git config user.name "replay-bot"
+          git config user.email "replay-bot@users.noreply.github.com"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          # Yalnızca bu betiğin değiştirdiği replay dosyaları: r06-R.json.gz,
+          # index.json girdisi ve varsa tracks.json'daki track-only kaydı.
+          git add -A data/replay
+          if git diff --cached --quiet; then
+            echo "Monaco replay verisi zaten güncel."
+          else
+            git commit -m "Add Monaco 2026 R6 replay data"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

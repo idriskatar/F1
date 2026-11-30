@@ -211,6 +211,19 @@
     },
     {
       "year": 2026,
+      "round": 6,
+      "session": "R",
+      "name": "Monaco",
+      "country": "Monaco",
+      "circuit": "Monte Carlo",
+      "file": "2026/r06-R.json.gz",
+      "bytes": 2293098,
+      "duration": 8655.6,
+      "hz": 2,
+      "generatedAt": "2026-11-30T08:49:50Z"
+    },
+    {
+      "year": 2026,
       "round": 5,
       "session": "R",
       "name": "Canada",
