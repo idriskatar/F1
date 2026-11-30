@@ -77,9 +77,9 @@ jobs:
           elif [ -n "$IN_YEAR" ] && [ -n "$IN_ROUND" ]; then
             python tool/replay/build_replay.py --year "$IN_YEAR" --round "$IN_ROUND" --session "${IN_SESSION:-R}"
           elif [ -n "$IN_LIMIT" ]; then
-            python tool/replay/build_replay.py --latest --limit "$IN_LIMIT"
+            python tool/replay/build_replay.py --latest --limit "$IN_LIMIT" --session "${IN_SESSION:-R}"
           else
-            python tool/replay/build_replay.py --latest
+            python tool/replay/build_replay.py --latest --session "${IN_SESSION:-R}"
           fi
 
       - name: Commit data

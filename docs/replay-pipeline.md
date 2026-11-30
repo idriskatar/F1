@@ -30,8 +30,13 @@ Flutter (alt gezinmedeki Replay sekmesi)
   Uygulamanın takvimindeki (Jolpica) "Tur" numarasıyla veya resmî takvim numarasıyla uyuşmayabilir;
   iptal edilen yarışlar olan sezonlarda özellikle.
 
+- **Sprint verisi:** `seans` alanını `S` yapıp yıl/tur alanlarını boş bırakırsan `--latest --session S`
+  çalışır; işlenmemiş sprint oturumları (en fazla `limit` kadar, varsayılan 2) üretilir. Tur numarası
+  yine **yarış** sırasıdır; sprint olmayan yarışlar atlanır. Tüm sprintleri çekmek için `limit` alanına
+  örn. `10` gir. `R` (varsayılan) yalnızca yarışları işler; `--latest` artık `--session` değerini dikkate alır.
+
 **Otomatik:** Pazar ve Pazartesi her 3 saatte bir (UTC). Veri henüz hazır değilse betik uyarı verir ve
-bir sonraki çalışmada yeniden dener.
+bir sonraki çalışmada yeniden dener. Zamanlanmış çalışma `R` kullanır; sprintler elle tetiklenir.
 
 **Yerelde:**
 ```

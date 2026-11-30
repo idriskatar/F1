@@ -797,15 +797,18 @@ def build_and_write(raw: RawSession, out_dir: Path, hz: int = DEFAULT_HZ,
 
 def pending_races(schedule: list[dict[str, Any]], index: dict[str, Any], now: datetime,
                   settle: timedelta = timedelta(hours=3),
-                  tracks: Optional[dict[str, Any]] = None) -> list[dict[str, Any]]:
+                  tracks: Optional[dict[str, Any]] = None,
+                  session: str = "R") -> list[dict[str, Any]]:
+    """İşlenmemiş, tamamlanmış seansları döner. session 'R' ya da 'S' olabilir."""
+    code = session.upper()
     due = []
     for ev in schedule:
         end = ev.get("race_end_utc")
         if end is None or end + settle > now:
             continue
-        if is_processed(index, ev["year"], ev["round"], "R"):
+        if is_processed(index, ev["year"], ev["round"], code):
             continue
-        if tracks is not None and is_track_only(tracks, ev["year"], ev["round"], "R"):
+        if tracks is not None and is_track_only(tracks, ev["year"], ev["round"], code):
             continue                      # replay üretilemedi ama pist çizgisi zaten yazıldı
         due.append(ev)
     due.sort(key=lambda e: (e["year"], e["round"]), reverse=True)
@@ -1101,22 +1104,41 @@ def load_raw(year: int, rnd: int, code: str = "R", cache_dir: str = ".fastf1-cac
     )
 
 
-def fetch_schedule(year: int) -> list[dict[str, Any]]:
+def fetch_schedule(year: int, code: str = "R") -> list[dict[str, Any]]:
+    """Yılın bitmiş seanslarını _resolve_session ile aynı tur numaralarıyla döner.
+
+    Sprint takvimi yoksa boş döner; tur numarası yarış toplantılarının sırasıdır.
+    """
+    session_code = code.upper()
+    target = "Sprint" if session_code == "S" else "Race"
     sessions = _openf1_get("sessions", {"year": year})
-    races = []
+    race_starts: dict[Any, datetime] = {}
     for s in sessions:
         if _is_cancelled(s):
             continue
         if _clean(s.get("session_name")).lower() == "race":
             dt_start = _parse_iso(s.get("date_start"))
+            meeting = s.get("meeting_key")
+            if dt_start is not None and meeting is not None:
+                if meeting not in race_starts or dt_start < race_starts[meeting]:
+                    race_starts[meeting] = dt_start
+
+    ordered = sorted(race_starts.items(), key=lambda item: item[1])
+    events = []
+    for idx, (meeting, _start) in enumerate(ordered, start=1):
+        for s in sessions:
+            if s.get("meeting_key") != meeting:
+                continue
+            if _clean(s.get("session_name")).lower() != target.lower():
+                continue
+            dt_start = _parse_iso(s.get("date_start"))
             dt_end = _parse_iso(s.get("date_end"))
             if dt_start is not None:
-                races.append((dt_start, dt_end))
-
-    races.sort(key=lambda x: x[0])
-    events = []
-    for idx, (dt_start, dt_end) in enumerate(races, start=1):
-        events.append({"year": year, "round": idx, "race_end_utc": dt_end})
+                events.append({
+                    "year": year, "round": idx, "race_end_utc": dt_end,
+                    "session": session_code,
+                })
+            break
     return events
 
 
@@ -1174,13 +1196,16 @@ def main(argv: Optional[list[str]] = None) -> int:
         now = datetime.now(timezone.utc)
         index = load_index(out_dir)
         tracks = load_track_index(out_dir)
-        todo = pending_races(fetch_schedule(now.year), index, now, tracks=tracks)[: (args.limit or 2)]
+        session_code = args.session.upper()
+        todo = pending_races(fetch_schedule(now.year, session_code), index, now,
+                             tracks=tracks, session=session_code)[: (args.limit or 2)]
         if not todo:
-            print("Islenecek yeni yaris yok.")
+            print("Islenecek yeni yaris yok." if session_code == "R"
+                  else f"Islenecek yeni {session_code} seansi yok.")
             return 0
         for ev in todo:
             try:
-                entry, kind = process(ev["year"], ev["round"], "R", out_dir, args.hz, args.cache)
+                entry, kind = process(ev["year"], ev["round"], session_code, out_dir, args.hz, args.cache)
                 if kind == "replay":
                     print(f"OK  {entry['name']} ({entry['bytes'] / 1024:.0f} KB)")
             except Exception as error:

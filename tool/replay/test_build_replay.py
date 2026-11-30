@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest import mock
 from pathlib import Path
 
 import numpy as np
@@ -330,6 +331,33 @@ class PendingTest(unittest.TestCase):
         index = {"version": 1, "sessions": [{"year": 2026, "round": 20, "session": "R"}]}
         due = br.pending_races(schedule, index, now)
         self.assertEqual([e["round"] for e in due], [21])
+
+    def test_pending_races_respects_session(self):
+        now = datetime(2026, 11, 15, 20, 0, tzinfo=timezone.utc)
+        schedule = [{"year": 2026, "round": 4, "race_end_utc": now - timedelta(days=1)}]
+        index_r = {"version": 1, "sessions": [{"year": 2026, "round": 4, "session": "R"}]}
+        index_s = {"version": 1, "sessions": [{"year": 2026, "round": 4, "session": "S"}]}
+        self.assertEqual(br.pending_races(schedule, index_r, now, session="S"), schedule)
+        self.assertEqual(br.pending_races(schedule, index_s, now, session="S"), [])
+        tracks_s = {"version": 1, "tracks": [{"year": 2026, "round": 4, "session": "S"}]}
+        self.assertEqual(br.pending_races(schedule, index_r, now, tracks=tracks_s, session="S"), [])
+
+    def test_fetch_schedule_sprint_uses_race_rounds(self):
+        sessions = [
+            {"meeting_key": 1, "session_name": "Race", "date_start": "2026-01-02T10:00:00Z",
+             "date_end": "2026-01-02T12:00:00Z"},
+            {"meeting_key": 1, "session_name": "Sprint", "date_start": "2026-01-01T14:00:00Z",
+             "date_end": "2026-01-01T15:00:00Z"},
+            {"meeting_key": 2, "session_name": "Race", "date_start": "2026-01-09T10:00:00Z",
+             "date_end": "2026-01-09T12:00:00Z"},
+        ]
+        with mock.patch.object(br, "_openf1_get", return_value=sessions):
+            races = br.fetch_schedule(2026, "R")
+            sprints = br.fetch_schedule(2026, "S")
+        self.assertEqual([e["round"] for e in races], [1, 2])
+        self.assertEqual([e["round"] for e in sprints], [1])
+        self.assertEqual(sprints[0]["session"], "S")
+        self.assertEqual(sprints[0]["race_end_utc"], datetime(2026, 1, 1, 15, tzinfo=timezone.utc))
 
 
 class TrackOnlyTest(unittest.TestCase):
