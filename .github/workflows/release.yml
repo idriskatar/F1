@@ -205,9 +205,36 @@ jobs:
               "storeFile=" + keystore + "\n",
               encoding='utf-8',
           )
-          build = root / 'android' / 'app' / 'build.gradle'
-          if build.exists():
-              text = build.read_text()
+          build = None
+          for name in ('build.gradle', 'build.gradle.kts'):
+              candidate = root / 'android' / 'app' / name
+              if candidate.exists():
+                  build = candidate
+                  break
+          if build is None:
+              raise SystemExit('android/app/build.gradle(.kts) bulunamadi')
+          text = build.read_text()
+          if build.name.endswith('.kts'):
+              if 'keystoreProperties' not in text:
+                  header = (
+                      'val keystoreProperties = java.util.Properties()\n'
+                      'keystoreProperties.load(java.io.FileInputStream(rootProject.file("key.properties")))\n\n'
+                  )
+                  text = text.replace('android {', header + 'android {', 1)
+              if 'create("release")' not in text:
+                  signing = (
+                      '    signingConfigs {\n'
+                      '        create("release") {\n'
+                      '            storeFile = file(keystoreProperties["storeFile"] as String)\n'
+                      '            storePassword = keystoreProperties["storePassword"] as String\n'
+                      '            keyAlias = keystoreProperties["keyAlias"] as String\n'
+                      '            keyPassword = keystoreProperties["keyPassword"] as String\n'
+                      '        }\n'
+                      '    }\n'
+                  )
+                  text = text.replace('    buildTypes {', signing + '    buildTypes {', 1)
+              text = text.replace('signingConfigs.getByName("debug")', 'signingConfigs.getByName("release")')
+          else:
               props_code = (
                   "def keystorePropertiesFile = rootProject.file('key.properties')\n"
                   "def keystoreProperties = new Properties()\n"
@@ -228,7 +255,8 @@ jobs:
                   )
                   text = text.replace('    defaultConfig {', signing + '    defaultConfig {', 1)
               text = re.sub(r'signingConfig signingConfigs\.debug', 'signingConfig signingConfigs.release', text)
-              build.write_text(text)
+          build.write_text(text)
+          print(f'Signing config patched: {build}')
           PY
       - name: Build signed Android APK (increasing versionCode)
         env:
@@ -242,10 +270,13 @@ jobs:
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
           APKSIGNER=$(find "$SDK/build-tools" -name apksigner -type f | sort -V | tail -n 1)
           APK=build/app/outputs/flutter-apk/app-release.apk
-          "$APKSIGNER" verify --print-certs "$APK"
-          OWNER=$("$APKSIGNER" verify --print-certs "$APK" | grep -m1 'Signer #1 certificate DN:' || true)
-          echo "APK signer: ${OWNER}"
-          echo "APK signed and verified for release."
+          CERTS=$("$APKSIGNER" verify --print-certs "$APK" 2>&1)
+          echo "$CERTS"
+          if echo "$CERTS" | grep -q 'CN=Android Debug'; then
+            echo "::error::APK release keystore ile imzalanmadi (debug imza)."
+            exit 1
+          fi
+          echo "APK signed with release keystore and verified."
       - uses: actions/upload-artifact@v6
         with:
           name: android
