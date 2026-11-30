@@ -804,22 +804,44 @@ class _SpeedPage extends StatelessWidget {
     }
     return ValueListenableBuilder<double>(
       valueListenable: time,
-      builder: (context, t, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${d.code} · son 60 sn hız (km/sa)', style: TextStyle(color: AppColors.muted, fontSize: 11)),
-        const SizedBox(height: 6),
-        Expanded(
-          child: CustomPaint(
-            size: Size.infinite,
-            painter: _SpeedPainter(
-              series: d.speedSeries(math.max(0.0, t - 60), t, data.hz),
-              lineColor: Color(d.colorValue),
-              gridColor: AppColors.border,
-            ),
+      builder: (context, t, _) {
+        final series = d.speedSeries(math.max(0.0, t - 60), t, data.hz);
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${d.code} · son 60 sn hız (km/sa)', style: TextStyle(color: AppColors.muted, fontSize: 11)),
+          const SizedBox(height: 6),
+          Expanded(
+            child: _hasSeriesData(series)
+                ? CustomPaint(
+                    size: Size.infinite,
+                    painter: _SpeedPainter(
+                      series: series,
+                      lineColor: Color(d.colorValue),
+                      gridColor: AppColors.border,
+                    ),
+                  )
+                : const _EmptySeriesHint('Oynatmayı başlatınca hız grafiği görünür.'),
           ),
-        ),
-      ]),
+        ]);
+      },
     );
   }
+}
+
+/// En az iki örnek birikmeden çizgi çizilemez; bu durumda boş eksen yerine açıklama gösterilir.
+bool _hasSeriesData(List<double?> series) => series.where((v) => v != null).length >= 2;
+
+class _EmptySeriesHint extends StatelessWidget {
+  const _EmptySeriesHint(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.play_arrow_rounded, size: 14, color: AppColors.muted),
+          const SizedBox(width: 6),
+          Text(label, style: TextStyle(color: AppColors.muted, fontSize: 11)),
+        ]),
+      );
 }
 
 class _SpeedPainter extends CustomPainter {
@@ -1220,39 +1242,43 @@ class _ComparePage extends StatelessWidget {
             valueListenable: time,
             builder: (context, t, _) {
               final from = math.max(0.0, t - 60);
+              final speedA = a.speedSeries(from, t, data.hz);
+              final speedB = b.speedSeries(from, t, data.hz);
+              final throttleA = a.throttleSeries(from, t, data.hz);
+              final throttleB = b.throttleSeries(from, t, data.hz);
+              final hasSpeed = _hasSeriesData(speedA) || _hasSeriesData(speedB);
+              final hasThrottle = _hasSeriesData(throttleA) || _hasSeriesData(throttleB);
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text('Hız (km/sa) · son 60 sn', style: TextStyle(color: AppColors.muted, fontSize: 10)),
                 const SizedBox(height: 2),
                 SizedBox(
                   height: 96,
-                  child: CustomPaint(
-                    size: Size.infinite,
-                    painter: _LinesPainter(
-                      lines: [
-                        _Line(a.speedSeries(from, t, data.hz), colorA),
-                        _Line(b.speedSeries(from, t, data.hz), colorB),
-                      ],
-                      maxValue: 360,
-                      gridColor: AppColors.border,
-                    ),
-                  ),
+                  child: hasSpeed
+                      ? CustomPaint(
+                          size: Size.infinite,
+                          painter: _LinesPainter(
+                            lines: [_Line(speedA, colorA), _Line(speedB, colorB)],
+                            maxValue: 360,
+                            gridColor: AppColors.border,
+                          ),
+                        )
+                      : const _EmptySeriesHint('Oynatmayı başlatınca hız grafiği görünür.'),
                 ),
                 const SizedBox(height: 8),
                 Text('Gaz (%)', style: TextStyle(color: AppColors.muted, fontSize: 10)),
                 const SizedBox(height: 2),
                 SizedBox(
                   height: 60,
-                  child: CustomPaint(
-                    size: Size.infinite,
-                    painter: _LinesPainter(
-                      lines: [
-                        _Line(a.throttleSeries(from, t, data.hz), colorA),
-                        _Line(b.throttleSeries(from, t, data.hz), colorB),
-                      ],
-                      maxValue: 100,
-                      gridColor: AppColors.border,
-                    ),
-                  ),
+                  child: hasThrottle
+                      ? CustomPaint(
+                          size: Size.infinite,
+                          painter: _LinesPainter(
+                            lines: [_Line(throttleA, colorA), _Line(throttleB, colorB)],
+                            maxValue: 100,
+                            gridColor: AppColors.border,
+                          ),
+                        )
+                      : const _EmptySeriesHint('Oynatmayı başlatınca gaz grafiği görünür.'),
                 ),
                 if (showGauges) ...[
                   const SizedBox(height: 12),

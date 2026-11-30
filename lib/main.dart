@@ -37,7 +37,12 @@ Future<void> _configureDesktopWindow() async {
       ..backgroundColor = const Color(0xFF090A0D).toNative()
       ..minimumSize = const Size(1000, 650).toNative()
       ..setSize(const Size(1400, 900).toNative(), false)
-      ..center()
+      ..center();
+    if (Platform.isWindows) {
+      // Native başlık ve pencere düğmeleri korunur; yalnızca renk koyu temaya uyarlanır.
+      window.setTitleBarColors(const Color(0xFF090A0D), Colors.white);
+    }
+    window
       ..show()
       ..focus();
   } catch (_) {

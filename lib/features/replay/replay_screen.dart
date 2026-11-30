@@ -231,50 +231,55 @@ class _DesktopStrategyState extends State<_DesktopStrategy> {
 
   @override
   Widget build(BuildContext context) {
-    final drivers = widget.data.drivers.where((d) => d.stints.isNotEmpty).take(5).toList();
+    // Tüm pilotlar listelenir; kart sabit yükseklikte olduğu için Scrollbar ile gezinilir.
+    final drivers = widget.data.drivers.where((d) => d.stints.isNotEmpty).toList();
     if (drivers.isEmpty) {
       return Center(child: Text('Strateji verisi yok.', style: TextStyle(color: AppColors.muted, fontSize: 11)));
     }
-    return Listener(
-      onPointerSignal: (signal) {
-        if (signal is! PointerScrollEvent) return;
-        final next = (_scroll.offset + signal.scrollDelta.dy).clamp(0.0, _scroll.position.maxScrollExtent);
-        _scroll.jumpTo(next);
-      },
-      child: SingleChildScrollView(
-        controller: _scroll,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final d in drivers)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(children: [
-                SizedBox(width: 34, child: Text(d.code, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11))),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: Row(children: [
-                      for (final s in d.stints) ...[
-                        Expanded(
-                          flex: ((s.lapEnd ?? (s.lapStart + 1)) - s.lapStart + 1) < 1 ? 1 : ((s.lapEnd ?? (s.lapStart + 1)) - s.lapStart + 1),
-                          child: Container(
-                            margin: const EdgeInsets.only(right: 1),
-                            height: 14,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(color: _stintColor(s.letter), borderRadius: BorderRadius.circular(3)),
-                            child: Text(
-                              s.letter,
-                              style: TextStyle(color: _stintTextColor(s.letter), fontSize: 9, fontWeight: FontWeight.w900),
+    return Scrollbar(
+      controller: _scroll,
+      thumbVisibility: true,
+      child: Listener(
+        onPointerSignal: (signal) {
+          if (signal is! PointerScrollEvent) return;
+          final next = (_scroll.offset + signal.scrollDelta.dy).clamp(0.0, _scroll.position.maxScrollExtent);
+          _scroll.jumpTo(next);
+        },
+        child: SingleChildScrollView(
+          controller: _scroll,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final d in drivers)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(children: [
+                  SizedBox(width: 34, child: Text(d.code, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11))),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: Row(children: [
+                        for (final s in d.stints) ...[
+                          Expanded(
+                            flex: ((s.lapEnd ?? (s.lapStart + 1)) - s.lapStart + 1) < 1 ? 1 : ((s.lapEnd ?? (s.lapStart + 1)) - s.lapStart + 1),
+                            child: Container(
+                              margin: const EdgeInsets.only(right: 1),
+                              height: 14,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(color: _stintColor(s.letter), borderRadius: BorderRadius.circular(3)),
+                              child: Text(
+                                s.letter,
+                                style: TextStyle(color: _stintTextColor(s.letter), fontSize: 9, fontWeight: FontWeight.w900),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ]),
+                        ],
+                      ]),
+                    ),
                   ),
-                ),
-              ]),
-            ),
-        ]),
+                ]),
+              ),
+          ]),
+        ),
       ),
     );
   }
@@ -613,7 +618,7 @@ class _ReplayViewState extends State<_ReplayView> with SingleTickerProviderState
           const SizedBox(height: 12),
           _desktopCard(
             title: 'PİLOT KARŞILAŞTIRMASI',
-            flex: 2.5,
+            flex: 2.1,
             child: ReplayCompareCard(
               data: data,
               driver: selectedDriver,
@@ -652,7 +657,7 @@ class _ReplayViewState extends State<_ReplayView> with SingleTickerProviderState
           _desktopCard(title: 'LASTİK STRATEJİSİ · TÜM PİLOTLAR', flex: 2, child: _DesktopStrategy(data: data)),
           const SizedBox(height: 12),
           Expanded(flex: 2, child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            _desktopCard(title: 'PİT STOPLAR', flex: 1, child: ReplayPitStopsCard(
+            _desktopCard(title: 'PİT STOPLAR', flex: 1.4, child: ReplayPitStopsCard(
               data: data,
               time: _slowTime,
               onOpen: (pit) => ScaffoldMessenger.of(context).showSnackBar(
@@ -660,7 +665,7 @@ class _ReplayViewState extends State<_ReplayView> with SingleTickerProviderState
               ),
             )),
             const SizedBox(width: 12),
-            _desktopCard(title: 'OLAYLAR', flex: 1, child: ReplayEventsCard(
+            _desktopCard(title: 'OLAYLAR', flex: 0.6, child: ReplayEventsCard(
               data: data,
               time: _slowTime,
               onOpen: (event) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(event.badge))),

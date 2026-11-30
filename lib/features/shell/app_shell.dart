@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../data/remote/jolpica_repository.dart';
 import '../../data/remote/news_repository.dart';
 import '../../data/remote/replay_repository.dart';
@@ -36,6 +37,9 @@ class _AppShellState extends State<AppShell> {
   late final bool _ownsNews;
   late final ReplayRepository _replayRepository;
   late final bool _ownsReplayRepository;
+
+  /// Sol raydaki mini bilgi kartı için tek seferlik yaklaşan yarış sorgusu (yalnızca masaüstü).
+  Future<NextRaceData>? _nextRace;
 
   /// Masaüstünde alt sayfalar (yarış detayı, Ayarlar) sol rayın sağında açılır.
   Widget? _subPage;
@@ -146,6 +150,37 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final isMobile = _isMobile(context);
+    if (!isMobile) _nextRace ??= _repository.nextRace(now: widget.clock?.call());
+    final railInfo = isMobile
+        ? null
+        : FutureBuilder<NextRaceData>(
+            future: _nextRace,
+            builder: (context, snapshot) {
+              final race = snapshot.data?.race;
+              return Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('YAKLAŞAN YARIŞ', style: TextStyle(color: AppColors.red, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                  const SizedBox(height: 5),
+                  Text(
+                    race?.name ?? 'Takvim yükleniyor…',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+                  ),
+                  if (race != null) ...[
+                    const SizedBox(height: 2),
+                    Text(race.dateLabel, style: TextStyle(color: AppColors.muted, fontSize: 10)),
+                  ],
+                ]),
+              );
+            },
+          );
     return PopScope<Object?>(
       canPop: Navigator.of(context).canPop() || _index == 0,
       onPopInvokedWithResult: (didPop, result) {
@@ -183,6 +218,7 @@ class _AppShellState extends State<AppShell> {
                     onSelected: _selectTab,
                     onOpenMore: _openMore,
                     compact: _subPage is ReplayPlayerScreen,
+                    infoCard: railInfo,
                   ),
                   const VerticalDivider(width: 1, thickness: 1),
                   Expanded(child: ShellPageOpener(
@@ -213,7 +249,7 @@ class _AppShellState extends State<AppShell> {
 /// Masaüstünde sol tarafta duran genişletilmiş gezinme rayı.
 /// Mobildeki alt gezinme çubuğuyla aynı beş sekmeyi ve Ayarlar/Hakkında erişimini sunar.
 class _DesktopNavigationRail extends StatelessWidget {
-  const _DesktopNavigationRail({required this.index, required this.onSelected, required this.onOpenMore, this.compact = false});
+  const _DesktopNavigationRail({required this.index, required this.onSelected, required this.onOpenMore, this.compact = false, this.infoCard});
 
   final int index;
   final ValueChanged<int> onSelected;
@@ -221,6 +257,9 @@ class _DesktopNavigationRail extends StatelessWidget {
 
   /// Replay oynatıcı açıkken yalnızca simgeler görünür, içerik genişler.
   final bool compact;
+
+  /// Geniş rayda menü ile Ayarlar arasındaki boşluğu dolduran küçük bilgi kartı.
+  final Widget? infoCard;
 
   @override
   Widget build(BuildContext context) {
@@ -262,6 +301,8 @@ class _DesktopNavigationRail extends StatelessWidget {
               ],
             ),
           ),
+          if (!compact && infoCard != null)
+            Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 8), child: infoCard),
           const Divider(height: 1),
           if (compact)
             Padding(

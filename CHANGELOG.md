@@ -2,6 +2,15 @@
 
 Bu dosya kullanıcıya görünen sürüm geçmişini tutar. Sürüm numarası `pubspec.yaml` ve `lib/core/app_info.dart` ile eşleşir.
 
+## [1.7.0] - 2026-11-30
+
+### Değiştirildi
+- Lastik stratejisi kartı artık tüm pilotları gösteriyor; kaydırma çubuğuyla gezinilebiliyor.
+- Pit stoplar kartına daha fazla yükseklik verildi, olaylar kartı içeriğe göre sıkıştırıldı; pilot karşılaştırma kartı biraz kısaltıldı.
+- Replay başlangıcında veri birikmemiş grafiklerde boş eksen yerine açıklayıcı mesaj gösteriliyor.
+- Masaüstü sol rayda Ayarlar üstüne "Yaklaşan yarış" mini bilgi kartı eklendi.
+- Windows native başlık çubuğu koyu temaya uyarlandı.
+
 ## [1.6.9] - 2026-11-28
 
 ### Değiştirildi
