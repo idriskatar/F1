@@ -836,11 +836,16 @@ class _EmptySeriesHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.play_arrow_rounded, size: 14, color: AppColors.muted),
-          const SizedBox(width: 6),
-          Text(label, style: TextStyle(color: AppColors.muted, fontSize: 11)),
-        ]),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: AppColors.muted, fontSize: 11),
+          ),
+        ),
       );
 }
 
