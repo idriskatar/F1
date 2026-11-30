@@ -74,7 +74,7 @@ Future<void> configureDesktopWindow() async {
       // Ekran bilgisi API'si bu sürümde yok; yalnızca makul aralığı kontrol et.
       final plausible = x != null && y != null && x >= 0 && y >= 0 && x < 20000 && y < 20000;
       if (plausible && w != null && h != null && w >= 1000 && h >= 650) {
-        window.position = Offset(x!, y!).toNative();
+        window.position = Offset(x, y).toNative();
         window.setSize(Size(w, h).toNative(), false);
         restored = true;
       }
