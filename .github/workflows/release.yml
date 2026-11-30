@@ -264,6 +264,52 @@ jobs:
           build.write_text(text)
           print(f'Signing config patched: {build}')
           PY
+      - name: Validate Android keystore credentials
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KEYSTORE="${RUNNER_TEMP}/f1-tracker-release.jks"
+          cat > "${RUNNER_TEMP}/CheckKey.java" <<'JAVA'
+          import java.io.File;
+          import java.security.KeyStore;
+          public class CheckKey {
+            public static void main(String[] args) throws Exception {
+              KeyStore ks = KeyStore.getInstance(new File(args[0]), args[1].toCharArray());
+              System.out.println(ks.getKey(args[2], args[3].toCharArray()) != null ? "KEY_OK" : "KEY_NULL");
+            }
+          }
+          JAVA
+          javac -d "${RUNNER_TEMP}" "${RUNNER_TEMP}/CheckKey.java"
+          OK=""
+          for alias in "${KEY_ALIAS}" $(keytool -list -keystore "${KEYSTORE}" -storepass "${STORE_PASSWORD}" 2>/dev/null | grep -i 'PrivateKeyEntry' | cut -d, -f1); do
+            for candidate in "${KEY_PASSWORD}" "${STORE_PASSWORD}"; do
+              if java -cp "${RUNNER_TEMP}" CheckKey "${KEYSTORE}" "${STORE_PASSWORD}" "${alias}" "${candidate}" 2>/dev/null | grep -q KEY_OK; then
+                OK="${alias}|${candidate}"
+                break 2
+              fi
+            done
+          done
+          if [ -z "${OK}" ]; then
+            echo "::error::Keystore anahtari secret sifreleriyle acilamadi. ANDROID_KEY_PASSWORD/ANDROID_KEY_ALIAS kontrol edin."
+            exit 1
+          fi
+          VALID_ALIAS="${OK%%|*}"
+          VALID_KEYPASS="${OK#*|}"
+          export VALID_ALIAS VALID_KEYPASS
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          vals = {k: os.environ[k] for k in ('RUNNER_TEMP','VALID_ALIAS','VALID_KEYPASS','STORE_PASSWORD')}
+          key, alias, kp, store = (vals['RUNNER_TEMP'], vals['VALID_ALIAS'], vals['VALID_KEYPASS'], vals['STORE_PASSWORD'])
+          Path('android/key.properties').write_text(
+              "storePassword=" + store + "\nkeyPassword=" + kp + "\n"
+              "keyAlias=" + alias + "\nstoreFile=" + key + "/f1-tracker-release.jks\n",
+              encoding='utf-8')
+          print('Keystore validated; key.properties updated with working credentials.')
+          PY
       - name: Build signed Android APK (increasing versionCode)
         env:
           BUILD_NUMBER: ${{ github.run_number }}
