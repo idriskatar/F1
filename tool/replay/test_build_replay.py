@@ -307,8 +307,14 @@ class FilesTest(unittest.TestCase):
         self.assertEqual(session["bytes"], entry["bytes"])
         self.assertEqual(session["duration"], entry["duration"])
         self.assertEqual(session["hz"], entry["hz"])
-        self.assertEqual(session["generatedAt"], entry["generatedAt"])
+        self.assertTrue(session["generatedAt"].endswith("Z"))
         self.assertTrue(br.is_processed(index, 2099, 1, "R"))
+
+    def test_rebuild_index_preserves_generated_at(self):
+        entry = br.write_session(self.out, self.payload,
+                                 datetime(2026, 11, 15, 12, 0, tzinfo=timezone.utc))
+        index = br.rebuild_index(self.out)          # index.json mevcut; değer korunmalı
+        self.assertEqual(index["sessions"][0]["generatedAt"], entry["generatedAt"])
 
 
 class PendingTest(unittest.TestCase):
