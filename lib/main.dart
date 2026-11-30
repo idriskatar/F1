@@ -40,7 +40,7 @@ Future<void> _configureDesktopWindow() async {
       ..center();
     if (Platform.isWindows) {
       // Native başlık ve pencere düğmeleri korunur; yalnızca renk koyu temaya uyarlanır.
-      window.setTitleBarColors(const Color(0xFF090A0D), Colors.white);
+      window.setTitleBarColors(const Color(0xFF090A0D).toNative(), Colors.white.toNative());
     }
     window
       ..show()
