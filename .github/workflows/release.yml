@@ -216,11 +216,17 @@ jobs:
           text = build.read_text()
           if build.name.endswith('.kts'):
               if 'keystoreProperties' not in text:
+                  text = ('import java.util.Properties\nimport java.io.FileInputStream\n' + text)
                   header = (
-                      'val keystoreProperties = java.util.Properties()\n'
-                      'keystoreProperties.load(java.io.FileInputStream(rootProject.file("key.properties")))\n\n'
+                      'val keystoreProperties = Properties()\n'
+                      'keystoreProperties.load(FileInputStream(rootProject.file("key.properties")))\n\n'
                   )
-                  text = text.replace('android {', header + 'android {', 1)
+                  idx = text.find('android {')
+                  if idx != -1:
+                      lines = text[:idx].splitlines(keepends=True)
+                      while lines and lines[-1].lstrip().startswith('@Suppress'):
+                          idx -= len(lines.pop())
+                      text = text[:idx] + header + text[idx:]
               if 'create("release")' not in text:
                   signing = (
                       '    signingConfigs {\n'
