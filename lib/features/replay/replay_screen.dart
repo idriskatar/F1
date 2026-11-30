@@ -768,7 +768,6 @@ class _ReplayViewState extends State<_ReplayView> with SingleTickerProviderState
       icon: const Icon(Icons.rotate_right, size: 17),
     ),
     TextButton(
-      tooltip: 'Hız ([ / ])',
       onPressed: () => _changeSpeed(1),
       child: Text('${_speed.toInt()}×', style: const TextStyle(fontSize: 11)),
     ),
