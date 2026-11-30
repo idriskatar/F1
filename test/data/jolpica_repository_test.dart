@@ -40,6 +40,19 @@ void main() {
     expect(cached.isCached, isTrue);
   });
 
+  test('eşzamanlı nextRace çağrıları tek takvim isteği yapar', () async {
+    final api = FakeJolpica();
+    final repo = api.repository();
+    final results = await Future.wait([
+      repo.nextRace(now: testNow),
+      repo.nextRace(now: testNow),
+    ]);
+
+    expect(results.first.race?.name, 'Test Grand Prix');
+    expect(results.last.race?.name, 'Test Grand Prix');
+    expect(api.paths.where((p) => p.endsWith('/2026.json')).length, 1);
+  });
+
   test('önbellek yokken HTTP hatası JolpicaException fırlatır', () async {
     final api = FakeJolpica()..status = 500;
 

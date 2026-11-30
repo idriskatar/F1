@@ -32,6 +32,9 @@ class JolpicaRepository {
   final http.Client _client;
   final LocalStore _store;
 
+  /// Devam etmekte olan tek nextRace isteği; ekranlar aynı yanıtı paylaşır.
+  Future<NextRaceData>? _inFlightNextRace;
+
   Future<JolpicaData<RaceWeekend>> calendar({int? season}) async {
     final year = season ?? DateTime.now().year;
     final payload = await _load('calendar-$year', '$year.json?limit=100');
@@ -45,8 +48,22 @@ class JolpicaRepository {
 
   /// Takvimden sıradaki yarışı bulur. Mevcut sezonda yarış kalmadıysa bir
   /// sonraki sezonun takvimini dener; o da yoksa `race` null döner.
-  Future<NextRaceData> nextRace({DateTime? now}) async {
-    final current = (now ?? DateTime.now()).toUtc();
+  /// Ana sayfa ve masaüstü sol ray aynı anda çağırdığında tek HTTP isteği yapılır.
+  /// Tamamlanmış sonuç saklanmaz; sonraki çağrılar önbellek fallback'ini yeniden deneyebilir.
+  Future<NextRaceData> nextRace({DateTime? now}) {
+    final pending = _inFlightNextRace;
+    if (pending != null) return pending;
+    final future = _fetchNextRace(now ?? DateTime.now());
+    _inFlightNextRace = future;
+    future.then(
+      (_) => _inFlightNextRace = null,
+      onError: (_) => _inFlightNextRace = null,
+    );
+    return future;
+  }
+
+  Future<NextRaceData> _fetchNextRace(DateTime now) async {
+    final current = now.toUtc();
     final thisYear = await calendar(season: current.year);
     var race = upcomingRace(thisYear.items, current);
     var source = thisYear;
