@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
@@ -72,18 +71,10 @@ Future<void> configureDesktopWindow() async {
       final y = double.tryParse(saved[1]);
       final w = double.tryParse(saved[2]);
       final h = double.tryParse(saved[3]);
-      if (x != null && y != null && w != null && h != null && w >= 1000 && h >= 650) {
-        var position = Offset(x, y);
-        try {
-          final area = DisplayManager.instance.getPrimary().workArea.toRect();
-          position = Offset(
-            x.clamp(area.left, math.max(area.left, area.right - w)).toDouble(),
-            y.clamp(area.top, math.max(area.top, area.bottom - h)).toDouble(),
-          );
-        } catch (_) {
-          // Ekran bilgisi alınamazsa kaydedilen konum kullanılır.
-        }
-        window.position = position.toNative();
+      // Ekran bilgisi API'si bu sürümde yok; yalnızca makul aralığı kontrol et.
+      final plausible = x != null && y != null && x >= 0 && y >= 0 && x < 20000 && y < 20000;
+      if (plausible && w != null && h != null && w >= 1000 && h >= 650) {
+        window.position = Offset(x!, y!).toNative();
         window.setSize(Size(w, h).toNative(), false);
         restored = true;
       }

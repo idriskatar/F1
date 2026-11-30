@@ -5,7 +5,7 @@ Bu dosya kullanıcıya görünen sürüm geçmişini tutar. Sürüm numarası `p
 ## [1.8.0] - 2026-11-30
 
 ### Değiştirildi
-- Masaüstü penceresinin son boyutu, konumu ve maximize durumu hatırlanıyor; konum ana ekran sınırlarına göre ayarlanıyor.
+- Masaüstü penceresinin son boyutu, konumu ve maximize durumu hatırlanıyor; geçersiz/beklenmedik konumlarda pencere ortalanıyor.
 - Native başlık çubuğu artık uygulama temasıyla senkron: açık temada beyaz, koyu/Pitwall temada koyu.
 - README'ye masaüstü ekran görüntüleri ve tüm klavye kısayolları eklendi.
 
