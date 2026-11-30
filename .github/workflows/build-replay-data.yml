@@ -2,6 +2,7 @@ name: Build Replay Data
 
 # OpenF1 ile bitmiş yarışların replay verisini üretir ve data/replay/ altına commit'ler.
 # data/** değişiklikleri build-mobile.yml'i tetiklemez (orada yalnızca lib/**, pubspec.*, android/**, ios/** var).
+# "limit" girdisi --latest --limit ile geçmiş işlenmemiş yarışları toplu çeker (backfill).
 
 on:
   schedule:
@@ -28,6 +29,10 @@ on:
         required: false
         default: false
         type: boolean
+      limit:
+        description: "Geçmiş yarışları toplu çek: --latest ile işlenecek maksimum yarış sayısı (boşsa 2)"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -42,6 +47,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
+      # Derlemeden ÖNE senkronize et: build sırasında main ilerlerse index.json çakışmaz.
+      - name: Sync with main
+        run: git pull --rebase origin "${GITHUB_REF_NAME}"
 
       - uses: actions/setup-python@v5
         with:
@@ -61,11 +70,14 @@ jobs:
           IN_ROUND: ${{ github.event.inputs.round }}
           IN_SESSION: ${{ github.event.inputs.session }}
           IN_REFRESH: ${{ github.event.inputs.refresh }}
+          IN_LIMIT: ${{ github.event.inputs.limit }}
         run: |
           if [ "$IN_REFRESH" = "true" ]; then
             python tool/replay/build_replay.py --refresh
           elif [ -n "$IN_YEAR" ] && [ -n "$IN_ROUND" ]; then
             python tool/replay/build_replay.py --year "$IN_YEAR" --round "$IN_ROUND" --session "${IN_SESSION:-R}"
+          elif [ -n "$IN_LIMIT" ]; then
+            python tool/replay/build_replay.py --latest --limit "$IN_LIMIT"
           else
             python tool/replay/build_replay.py --latest
           fi
@@ -74,11 +86,23 @@ jobs:
         run: |
           git config user.name "replay-bot"
           git config user.email "replay-bot@users.noreply.github.com"
+          # Manifest her zaman diskteki .gz dosyalarından üretilir; elle birleştirme yok.
+          python tool/replay/build_replay.py --rebuild-index
           git add data/replay
           if git diff --cached --quiet; then
             echo "Yeni veri yok."
           else
             git commit -m "Update replay data"
-            git pull --rebase origin "${GITHUB_REF_NAME}"
+            if ! git pull --rebase origin "${GITHUB_REF_NAME}"; then
+              echo "Manifest çakışması: index.json diskten yeniden üretiliyor."
+              python tool/replay/build_replay.py --rebuild-index
+              git add data/replay/index.json
+              GIT_EDITOR=true git rebase --continue
+            fi
+            python tool/replay/build_replay.py --rebuild-index
+            git add data/replay/index.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Rebuild replay index"
+            fi
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi

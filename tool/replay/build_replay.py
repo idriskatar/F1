@@ -673,6 +673,48 @@ def write_session(out_dir: Path, payload: dict[str, Any], now: Optional[datetime
     return entry
 
 
+def rebuild_index(out_dir: Path) -> dict[str, Any]:
+    """index.json'u diskteki .json.gz dosyalarından deterministik olarak yeniden üretir.
+
+    Rebase/yarış koşullarında manifest iki daldan da girdi alabilir; kaynak dosyalar
+    tek doğruluk kaynağıdır. Mevcut girdinin generatedAt değeri korunur.
+    """
+    previous = load_index(out_dir)
+    old = {(s["year"], s["round"], s["session"]): s for s in previous["sessions"]}
+    sessions: list[dict[str, Any]] = []
+    for path in sorted(out_dir.glob("*/*.json.gz")):
+        stem = path.name[:-8]                      # ".json.gz" sonu
+        parts = stem.split("-")
+        if len(parts) != 2 or not parts[0].startswith("r") or parts[1] not in ("R", "S"):
+            continue                                # -track.json.gz veya bilinmeyen dosya
+        try:
+            year = int(path.parent.name)
+            rnd = int(parts[0][1:])
+        except ValueError:
+            continue
+        blob = path.read_bytes()
+        try:
+            payload = json.loads(gzip.decompress(blob).decode("utf-8"))
+            ev = payload["event"]
+            key = (int(ev["year"]), int(ev["round"]), ev["session"])
+            prior = old.get(key)
+            generated = prior["generatedAt"] if prior else datetime.fromtimestamp(
+                path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            sessions.append({
+                "year": key[0], "round": key[1], "session": key[2],
+                "name": ev["name"], "country": ev["country"], "circuit": ev["circuit"],
+                "file": f"{key[0]}/r{key[1]:02d}-{key[2]}.json.gz",
+                "bytes": len(blob), "duration": payload["duration"], "hz": payload["hz"],
+                "generatedAt": generated,
+            })
+        except (KeyError, TypeError, ValueError, OSError, gzip.BadGzipFile) as error:
+            print(f"::warning::{path} index için okunamadı: {error}")
+    sessions.sort(key=lambda s: (s["year"], s["round"], s["session"]), reverse=True)
+    index = {"version": SCHEMA_VERSION, "sessions": sessions}
+    _atomic_write(out_dir / "index.json", (json.dumps(index, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+    return index
+
+
 def load_track_index(out_dir: Path) -> dict[str, Any]:
     path = out_dir / TRACK_INDEX_FILE
     if path.exists():
@@ -1095,11 +1137,17 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--latest", action="store_true")
     parser.add_argument("--limit", type=int, default=None, help="--latest: en fazla kaç yarış (varsayılan 2); --refresh: en fazla kaç dosya (varsayılan hepsi)")
     parser.add_argument("--refresh", action="store_true", help="index.json'daki tüm seansları yeniden üret (yeni alanlar için)")
+    parser.add_argument("--rebuild-index", action="store_true", help="index.json'u diskteki *.json.gz dosyalarından deterministik yeniden üret")
     parser.add_argument("--hz", type=int, default=DEFAULT_HZ)
     parser.add_argument("--out", default="data/replay")
     parser.add_argument("--cache", default=".fastf1-cache")
     args = parser.parse_args(argv)
     out_dir = Path(args.out)
+
+    if args.rebuild_index:
+        index = rebuild_index(out_dir)
+        print(f"index.json diskten yeniden üretildi: {len(index['sessions'])} seans")
+        return 0
 
     if args.refresh:
         entries = list(load_index(out_dir)["sessions"])

@@ -294,6 +294,22 @@ class FilesTest(unittest.TestCase):
         (self.out / "index.json").write_text("{bozuk", encoding="utf-8")
         self.assertEqual(br.load_index(self.out)["sessions"], [])
 
+    def test_rebuild_index_recovers_from_files(self):
+        entry = br.write_session(self.out, self.payload,
+                                 datetime(2026, 11, 15, 12, 0, tzinfo=timezone.utc))
+        (self.out / "2099" / "r02-R-track.json.gz").write_bytes(b"track-only")
+        (self.out / "index.json").unlink()
+
+        index = br.rebuild_index(self.out)
+        self.assertEqual(len(index["sessions"]), 1)
+        session = index["sessions"][0]
+        self.assertEqual(session["file"], entry["file"])
+        self.assertEqual(session["bytes"], entry["bytes"])
+        self.assertEqual(session["duration"], entry["duration"])
+        self.assertEqual(session["hz"], entry["hz"])
+        self.assertEqual(session["generatedAt"], entry["generatedAt"])
+        self.assertTrue(br.is_processed(index, 2099, 1, "R"))
+
 
 class PendingTest(unittest.TestCase):
     def test_pending_races(self):
