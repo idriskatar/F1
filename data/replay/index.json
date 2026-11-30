@@ -182,6 +182,32 @@
       "duration": 5239.9,
       "hz": 2,
       "generatedAt": "2026-11-30T07:54:49Z"
+    },
+    {
+      "year": 2026,
+      "round": 8,
+      "session": "R",
+      "name": "Austria",
+      "country": "Austria",
+      "circuit": "Spielberg",
+      "file": "2026/r08-R.json.gz",
+      "bytes": 1830508,
+      "duration": 5264.7,
+      "hz": 2,
+      "generatedAt": "2026-11-30T08:05:40Z"
+    },
+    {
+      "year": 2026,
+      "round": 7,
+      "session": "R",
+      "name": "Spain",
+      "country": "Spain",
+      "circuit": "Catalunya",
+      "file": "2026/r07-R.json.gz",
+      "bytes": 2000819,
+      "duration": 5626.6,
+      "hz": 2,
+      "generatedAt": "2026-11-30T08:08:11Z"
     }
   ]
 }
