@@ -237,6 +237,7 @@ class _DesktopStrategyState extends State<_DesktopStrategy> {
       return Center(child: Text('Strateji verisi yok.', style: TextStyle(color: AppColors.muted, fontSize: 11)));
     }
     return Scrollbar(
+      key: const Key('replay-strategy-scroll'),
       controller: _scroll,
       thumbVisibility: true,
       child: Listener(

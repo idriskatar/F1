@@ -374,6 +374,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('replay-desktop')), findsOneWidget);
+    expect(find.byKey(const Key('replay-strategy-scroll')), findsOneWidget); // tüm pilotlar kaydırılabilir
     expect(find.byType(AppBar), findsNothing); // üstte koyu şerit yok
     for (final title in ['CANLI SIRALAMA', 'TELEMETRİ · SEÇİLİ PİLOT', 'PİST HARİTASI', 'LASTİK STRATEJİSİ · TÜM PİLOTLAR']) {
       expect(find.text(title), findsOneWidget);

@@ -31,6 +31,7 @@ void main() {
 
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+    expect(find.text('YAKLAŞAN YARIŞ'), findsOneWidget); // sol ray mini bilgi kartı
     expect(find.descendant(of: find.byType(HomeScreen), matching: find.text('SIRADAKİ YARIŞ')), findsOneWidget);
 
     await tester.tap(find.descendant(
