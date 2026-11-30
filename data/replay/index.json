@@ -69,6 +69,19 @@
     {
       "year": 2026,
       "round": 17,
+      "session": "S",
+      "name": "Singapore",
+      "country": "Singapore",
+      "circuit": "Singapore",
+      "file": "2026/r17-S.json.gz",
+      "bytes": 766553,
+      "duration": 2444.3,
+      "hz": 2,
+      "generatedAt": "2026-11-30T09:24:15Z"
+    },
+    {
+      "year": 2026,
+      "round": 17,
       "session": "R",
       "name": "Singapore",
       "country": "Singapore",
@@ -134,6 +147,19 @@
     {
       "year": 2026,
       "round": 12,
+      "session": "S",
+      "name": "Netherlands",
+      "country": "Netherlands",
+      "circuit": "Zandvoort",
+      "file": "2026/r12-S.json.gz",
+      "bytes": 777378,
+      "duration": 1901.0,
+      "hz": 2,
+      "generatedAt": "2026-11-30T09:26:38Z"
+    },
+    {
+      "year": 2026,
+      "round": 12,
       "session": "R",
       "name": "Netherlands",
       "country": "Netherlands",
@@ -169,6 +195,19 @@
       "duration": 5193.9,
       "hz": 2,
       "generatedAt": "2026-11-30T07:52:31Z"
+    },
+    {
+      "year": 2026,
+      "round": 9,
+      "session": "S",
+      "name": "United Kingdom",
+      "country": "United Kingdom",
+      "circuit": "Silverstone",
+      "file": "2026/r09-S.json.gz",
+      "bytes": 712378,
+      "duration": 1664.4,
+      "hz": 2,
+      "generatedAt": "2026-11-30T09:29:59Z"
     },
     {
       "year": 2026,
@@ -225,6 +264,19 @@
     {
       "year": 2026,
       "round": 5,
+      "session": "S",
+      "name": "Canada",
+      "country": "Canada",
+      "circuit": "Montreal",
+      "file": "2026/r05-S.json.gz",
+      "bytes": 756427,
+      "duration": 1799.8,
+      "hz": 2,
+      "generatedAt": "2026-11-30T09:32:18Z"
+    },
+    {
+      "year": 2026,
+      "round": 5,
       "session": "R",
       "name": "Canada",
       "country": "Canada",
@@ -234,6 +286,19 @@
       "duration": 5364.9,
       "hz": 2,
       "generatedAt": "2026-11-30T08:19:49Z"
+    },
+    {
+      "year": 2026,
+      "round": 4,
+      "session": "S",
+      "name": "United States",
+      "country": "United States",
+      "circuit": "Miami",
+      "file": "2026/r04-S.json.gz",
+      "bytes": 706700,
+      "duration": 1845.1,
+      "hz": 2,
+      "generatedAt": "2026-11-30T09:34:34Z"
     },
     {
       "year": 2026,
@@ -260,6 +325,19 @@
       "duration": 5376.3,
       "hz": 2,
       "generatedAt": "2026-11-30T08:28:09Z"
+    },
+    {
+      "year": 2026,
+      "round": 2,
+      "session": "S",
+      "name": "China",
+      "country": "China",
+      "circuit": "Shanghai",
+      "file": "2026/r02-S.json.gz",
+      "bytes": 784058,
+      "duration": 2042.6,
+      "hz": 2,
+      "generatedAt": "2026-11-30T09:37:54Z"
     },
     {
       "year": 2026,
