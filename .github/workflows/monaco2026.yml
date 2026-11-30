@@ -37,7 +37,8 @@ jobs:
         run: |
           git config user.name "replay-bot"
           git config user.email "replay-bot@users.noreply.github.com"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
+          # checkout zaten GITHUB_REF_NAME üzerinde; betik izlenen dosyaları
+          # değiştirdiği için pull --rebase yapılmıyor (kirli çalışma ağacı hatası).
           # Yalnızca bu betiğin değiştirdiği replay dosyaları: r06-R.json.gz,
           # index.json girdisi ve varsa tracks.json'daki track-only kaydı.
           git add -A data/replay
