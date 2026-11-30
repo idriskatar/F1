@@ -3,6 +3,19 @@
   "sessions": [
     {
       "year": 2026,
+      "round": 22,
+      "session": "R",
+      "name": "Qatar",
+      "country": "Qatar",
+      "circuit": "Lusail",
+      "file": "2026/r22-R.json.gz",
+      "bytes": 1925912,
+      "duration": 5134.3,
+      "hz": 2,
+      "generatedAt": "2026-11-30T00:24:44Z"
+    },
+    {
+      "year": 2026,
       "round": 21,
       "session": "R",
       "name": "United States",
@@ -78,6 +91,19 @@
       "duration": 6464.6,
       "hz": 2,
       "generatedAt": "2026-11-29T07:40:37Z"
+    },
+    {
+      "year": 2026,
+      "round": 15,
+      "session": "R",
+      "name": "Azerbaijan",
+      "country": "Azerbaijan",
+      "circuit": "Baku",
+      "file": "2026/r15-R.json.gz",
+      "bytes": 2145802,
+      "duration": 5923.9,
+      "hz": 2,
+      "generatedAt": "2026-11-30T00:27:09Z"
     }
   ]
 }
