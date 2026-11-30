@@ -194,6 +194,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import os
+          import re
           root = Path.cwd()
           keystore = os.environ['RUNNER_TEMP'] + '/f1-tracker-release.jks'
           props = root / 'android' / 'key.properties'
@@ -207,6 +208,13 @@ jobs:
           build = root / 'android' / 'app' / 'build.gradle'
           if build.exists():
               text = build.read_text()
+              props_code = (
+                  "def keystorePropertiesFile = rootProject.file('key.properties')\n"
+                  "def keystoreProperties = new Properties()\n"
+                  "keystoreProperties.load(new FileInputStream(keystorePropertiesFile))\n\n"
+              )
+              if 'keystorePropertiesFile' not in text:
+                  text = text.replace('android {', props_code + 'android {', 1)
               if 'signingConfigs' not in text:
                   signing = (
                       "    signingConfigs {\n"
@@ -219,13 +227,9 @@ jobs:
                       "    }\n"
                   )
                   text = text.replace('    defaultConfig {', signing + '    defaultConfig {', 1)
-                  text = text.replace(
-                      'release {\n            signingConfig signingConfigs.debug',
-                      'release {\n            signingConfig signingConfigs.release',
-                      1,
-                  )
-                  build.write_text(text)
-         PY
+              text = re.sub(r'signingConfig signingConfigs\.debug', 'signingConfig signingConfigs.release', text)
+              build.write_text(text)
+          PY
       - name: Build signed Android APK (increasing versionCode)
         env:
           BUILD_NUMBER: ${{ github.run_number }}
