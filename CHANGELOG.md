@@ -2,6 +2,14 @@
 
 Bu dosya kullanıcıya görünen sürüm geçmişini tutar. Sürüm numarası `pubspec.yaml` ve `lib/core/app_info.dart` ile eşleşir.
 
+## [1.7.1] - 2026-11-30
+
+### Değiştirildi
+- Masaüstü Replay'de pit stop ve olay satırlarına tıklayınca ilgili zamana atlanıyor, pitteki pilot seçiliyor.
+- Lastik stratejisinde bir pilota tıklayınca telemetri o pilota geçiyor ve satır vurgulanıyor.
+- Tur süreleri grafiğine tıklayınca ilgili tura atlanıyor.
+- Oynatıcı kısayolları eklendi: Space oynat/duraklat, ←/→ 10 sn, Shift+←/→ 30 sn, `[` / `]` hız değiştirme.
+
 ## [1.7.0] - 2026-11-30
 
 ### Değiştirildi

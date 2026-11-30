@@ -446,4 +446,34 @@ void main() {
     expect(tester.getTopLeft(find.text('D10')).dx, tester.getTopLeft(find.text('D05')).dx);
     expect(tester.getTopLeft(find.text('D12')).dx, tester.getTopLeft(find.text('D09')).dx);
   });
+
+  testWidgets('Space oynatır, ok tuşu zamanı ilerletir', (tester) async {
+    await openPlayer(tester);
+    expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(find.byIcon(Icons.pause_rounded), findsOneWidget);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(find.textContaining('0:10'), findsWidgets);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
+  });
+
+  testWidgets('masaüstü strateji satırı pilot seçer', (tester) async {
+    tester.view.physicalSize = const Size(1200, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(host(FakeReplayRepository(index: const ReplayIndex([entry]), data: loadData())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Test Grand Prix'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('replay-strategy-row-BBB')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('replay-strategy-row-BBB')));
+    await tester.pumpAndSettle();
+    expect(find.text('B'), findsWidgets); // BBB seçilince telemetri başlığı "B" olur
+  });
 }

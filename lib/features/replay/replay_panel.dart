@@ -955,11 +955,14 @@ class _LapBand {
 }
 
 class _LapTimesPage extends StatelessWidget {
-  const _LapTimesPage({required this.data, required this.driver, required this.time});
+  const _LapTimesPage({required this.data, required this.driver, required this.time, this.onLapSelected});
 
   final ReplayData data;
   final ReplayDriver? driver;
   final ValueListenable<double> time;
+
+  /// Masaüstünde grafiğe tıklayınca ilgili tura atlar; mobilde null kalır.
+  final ValueChanged<double>? onLapSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -998,21 +1001,41 @@ class _LapTimesPage extends StatelessWidget {
       Expanded(
         child: ValueListenableBuilder<double>(
           valueListenable: time,
-          builder: (context, t, _) => CustomPaint(
-            size: Size.infinite,
-            painter: _LapTimesPainter(
-              laps: laps,
-              fastest: fastest,
-              bottom: bottom,
-              top: top,
-              maxLap: maxLap,
-              currentLap: data.lapAt(t),
-              bands: bands,
-              colorFor: (lap) => _compoundColor(d.stintAtLap(lap)?.letter ?? '?'),
-              gridColor: AppColors.border,
-              markerColor: AppColors.red,
-            ),
-          ),
+          builder: (context, t, _) {
+            final chart = CustomPaint(
+              size: Size.infinite,
+              painter: _LapTimesPainter(
+                laps: laps,
+                fastest: fastest,
+                bottom: bottom,
+                top: top,
+                maxLap: maxLap,
+                currentLap: data.lapAt(t),
+                bands: bands,
+                colorFor: (lap) => _compoundColor(d.stintAtLap(lap)?.letter ?? '?'),
+                gridColor: AppColors.border,
+                markerColor: AppColors.red,
+              ),
+            );
+            final onLap = onLapSelected;
+            if (onLap == null) return chart;
+            return LayoutBuilder(builder: (context, constraints) {
+              const pad = 6.0; // _LapTimesPainter._pad ile aynı
+              final span = math.max(constraints.maxWidth - pad * 2, 1.0);
+              return GestureDetector(
+                key: const Key('replay-lap-chart'),
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (details) {
+                  final lap = maxLap <= 1
+                      ? 1
+                      : (1 + ((details.localPosition.dx - pad) / span).clamp(0.0, 1.0) * (maxLap - 1)).round();
+                  final start = data.lapStartTime(lap);
+                  if (start != null) onLap(start);
+                },
+                child: chart,
+              );
+            });
+          },
         ),
       ),
     ]);
@@ -1542,12 +1565,13 @@ class ReplaySpeedGraphCard extends StatelessWidget {
 }
 
 class ReplayLapTimesCard extends StatelessWidget {
-  const ReplayLapTimesCard({super.key, required this.data, required this.driver, required this.time});
+  const ReplayLapTimesCard({super.key, required this.data, required this.driver, required this.time, this.onLapSelected});
   final ReplayData data;
   final ReplayDriver driver;
   final ValueListenable<double> time;
+  final ValueChanged<double>? onLapSelected;
   @override
-  Widget build(BuildContext context) => _LapTimesPage(data: data, driver: driver, time: time);
+  Widget build(BuildContext context) => _LapTimesPage(data: data, driver: driver, time: time, onLapSelected: onLapSelected);
 }
 
 class ReplayPitStopsCard extends StatelessWidget {

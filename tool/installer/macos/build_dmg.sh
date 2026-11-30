@@ -2,7 +2,7 @@
 # F1 Tracker — Applications klasörüne sürüklenebilir .dmg oluşturur.
 set -euo pipefail
 
-VERSION="1.7.0"
+VERSION="1.7.1"
 APP="$(find build/macos/Build/Products/Release -maxdepth 1 -name '*.app' -print -quit)"
 
 if [ -z "$APP" ]; then

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
 
@@ -213,8 +214,10 @@ class _SessionCard extends StatelessWidget {
 
 /// Masaüstü lastik stratejisi kartı: ilk 4 pilotun stint şeritleri.
 class _DesktopStrategy extends StatefulWidget {
-  const _DesktopStrategy({required this.data});
+  const _DesktopStrategy({required this.data, this.selected, this.onSelect});
   final ReplayData data;
+  final String? selected;
+  final ValueChanged<String>? onSelect;
 
   @override
   State<_DesktopStrategy> createState() => _DesktopStrategyState();
@@ -250,34 +253,43 @@ class _DesktopStrategyState extends State<_DesktopStrategy> {
           controller: _scroll,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (final d in drivers)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(children: [
-                  SizedBox(width: 34, child: Text(d.code, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11))),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: Row(children: [
-                        for (final s in d.stints) ...[
-                          Expanded(
-                            flex: ((s.lapEnd ?? (s.lapStart + 1)) - s.lapStart + 1) < 1 ? 1 : ((s.lapEnd ?? (s.lapStart + 1)) - s.lapStart + 1),
-                            child: Container(
-                              margin: const EdgeInsets.only(right: 1),
-                              height: 14,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(color: _stintColor(s.letter), borderRadius: BorderRadius.circular(3)),
-                              child: Text(
-                                s.letter,
-                                style: TextStyle(color: _stintTextColor(s.letter), fontSize: 9, fontWeight: FontWeight.w900),
+              InkWell(
+                key: Key('replay-strategy-row-${d.code}'),
+                onTap: widget.onSelect == null ? null : () => widget.onSelect!(d.code),
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: widget.selected == d.code ? AppColors.red.withValues(alpha: .14) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(children: [
+                    SizedBox(width: 34, child: Text(d.code, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11))),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(999),
+                        child: Row(children: [
+                          for (final s in d.stints) ...[
+                            Expanded(
+                              flex: ((s.lapEnd ?? (s.lapStart + 1)) - s.lapStart + 1) < 1 ? 1 : ((s.lapEnd ?? (s.lapStart + 1)) - s.lapStart + 1),
+                              child: Container(
+                                margin: const EdgeInsets.only(right: 1),
+                                height: 14,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(color: _stintColor(s.letter), borderRadius: BorderRadius.circular(3)),
+                                child: Text(
+                                  s.letter,
+                                  style: TextStyle(color: _stintTextColor(s.letter), fontSize: 9, fontWeight: FontWeight.w900),
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ]),
+                          ],
+                        ]),
+                      ),
                     ),
-                  ),
-                ]),
+                  ]),
+                ),
               ),
           ]),
         ),
@@ -444,11 +456,13 @@ class _ReplayViewState extends State<_ReplayView> with SingleTickerProviderState
     super.initState();
     _ticker = createTicker(_onTick);
     _time.addListener(_syncSlowTime);
+    HardwareKeyboard.instance.addHandler(_handleReplayKey);
     if (widget.data.drivers.isNotEmpty) _selected = widget.data.drivers.first.code;
   }
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_handleReplayKey);
     _ticker.dispose();
     _time.removeListener(_syncSlowTime);
     _slowTime.dispose();
@@ -486,6 +500,20 @@ class _ReplayViewState extends State<_ReplayView> with SingleTickerProviderState
 
   void _seek(double seconds) => _time.value = seconds.clamp(0.0, widget.data.duration).toDouble();
 
+  /// Pit/Olay kartından ilgili ana gider; SnackBar bilgiyi göstermeye devam eder.
+  void _jumpToPit(ReplayPit pit) {
+    _select(pit.driver);
+    _seek(pit.inTime - 2);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${pit.driver} · tur ${pit.lap} · pit şeridi ${pit.pitLaneSeconds?.toStringAsFixed(1) ?? '—'} sn')),
+    );
+  }
+
+  void _jumpToEvent(ReplayEvent event) {
+    _seek(event.time - 2);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(event.badge)));
+  }
+
   void _jumpLap({required bool forward}) => _seek(widget.data.lapJumpTarget(_time.value, forward: forward));
 
   Future<void> _pickLap() async {
@@ -498,6 +526,43 @@ class _ReplayViewState extends State<_ReplayView> with SingleTickerProviderState
     );
     if (target != null && mounted) _seek(target);
   }
+
+  /// Oynatıcı kısayolları: kabuğun Ctrl/Cmd kısayollarıyla çakışmaz (işlenmeyen tuşlar false döner).
+  bool _handleReplayKey(KeyEvent event) {
+    if (event is! KeyDownEvent || !mounted) return false;
+    if (HardwareKeyboard.instance.isControlPressed ||
+        HardwareKeyboard.instance.isMetaPressed ||
+        HardwareKeyboard.instance.isAltPressed) {
+      return false;
+    }
+    final step = HardwareKeyboard.instance.isShiftPressed ? 30.0 : 10.0;
+    if (event.logicalKey == LogicalKeyboardKey.space) {
+      _playing ? _pause() : _play();
+      return true;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+      _seek(_time.value - step);
+      return true;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
+      _seek(_time.value + step);
+      return true;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.bracketLeft) {
+      _changeSpeed(-1);
+      return true;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.bracketRight) {
+      _changeSpeed(1);
+      return true;
+    }
+    return false;
+  }
+
+  void _changeSpeed(int delta) => setState(() {
+        final i = _speeds.indexOf(_speed);
+        _speed = _speeds[(i + delta + _speeds.length) % _speeds.length];
+      });
 
   void _select(String code) => setState(() => _selected = code);
 
@@ -614,7 +679,7 @@ class _ReplayViewState extends State<_ReplayView> with SingleTickerProviderState
             flex: 1.2,
             child: selectedDriver == null
                 ? const SizedBox.shrink()
-                : ReplayLapTimesCard(data: data, driver: selectedDriver, time: _time),
+                : ReplayLapTimesCard(data: data, driver: selectedDriver, time: _time, onLapSelected: _seek),
           ),
           const SizedBox(height: 12),
           _desktopCard(
@@ -655,21 +720,23 @@ class _ReplayViewState extends State<_ReplayView> with SingleTickerProviderState
             Expanded(child: _buildMap(data, EdgeInsets.zero)),
           ])),
           const SizedBox(height: 12),
-          _desktopCard(title: 'LASTİK STRATEJİSİ · TÜM PİLOTLAR', flex: 2, child: _DesktopStrategy(data: data)),
+          _desktopCard(title: 'LASTİK STRATEJİSİ · TÜM PİLOTLAR', flex: 2, child: _DesktopStrategy(
+            data: data,
+            selected: _selected,
+            onSelect: _select,
+          )),
           const SizedBox(height: 12),
           Expanded(flex: 2, child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _desktopCard(title: 'PİT STOPLAR', flex: 1.4, child: ReplayPitStopsCard(
               data: data,
               time: _slowTime,
-              onOpen: (pit) => ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${pit.driver} · tur ${pit.lap} · pit şeridi ${pit.pitLaneSeconds?.toStringAsFixed(1) ?? '—'} sn')),
-              ),
+              onOpen: _jumpToPit,
             )),
             const SizedBox(width: 12),
             _desktopCard(title: 'OLAYLAR', flex: 0.6, child: ReplayEventsCard(
               data: data,
               time: _slowTime,
-              onOpen: (event) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(event.badge))),
+              onOpen: _jumpToEvent,
             )),
           ])),
         ])),
@@ -679,7 +746,7 @@ class _ReplayViewState extends State<_ReplayView> with SingleTickerProviderState
 
   Widget _desktopControls(ReplayData data) => Row(children: [
     IconButton(
-      tooltip: _playing ? 'Duraklat' : 'Oynat',
+      tooltip: _playing ? 'Duraklat (Space)' : 'Oynat (Space)',
       visualDensity: VisualDensity.compact,
       padding: EdgeInsets.zero,
       color: AppColors.red,
@@ -687,24 +754,22 @@ class _ReplayViewState extends State<_ReplayView> with SingleTickerProviderState
       icon: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 19),
     ),
     IconButton(
-      tooltip: '10 sn geri',
+      tooltip: '10 sn geri (←, Shift+← 30 sn)',
       visualDensity: VisualDensity.compact,
       padding: EdgeInsets.zero,
       onPressed: () => _seek(_time.value - 10),
       icon: const Icon(Icons.rotate_left, size: 17),
     ),
     IconButton(
-      tooltip: '10 sn ileri',
+      tooltip: '10 sn ileri (→, Shift+→ 30 sn)',
       visualDensity: VisualDensity.compact,
       padding: EdgeInsets.zero,
       onPressed: () => _seek(_time.value + 10),
       icon: const Icon(Icons.rotate_right, size: 17),
     ),
     TextButton(
-      onPressed: () => setState(() {
-        final i = _speeds.indexOf(_speed);
-        _speed = _speeds[(i + 1) % _speeds.length];
-      }),
+      tooltip: 'Hız ([ / ])',
+      onPressed: () => _changeSpeed(1),
       child: Text('${_speed.toInt()}×', style: const TextStyle(fontSize: 11)),
     ),
     Expanded(child: _ReplayTimeline(data: data, time: _time, selected: _selected, onSeek: _seek)),
