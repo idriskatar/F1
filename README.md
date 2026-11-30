@@ -4,16 +4,16 @@ Kişisel kullanım için hazırlanmış, premium koyu temalı Android/iOS ve Win
 
 ## İndir
 
-**En son sürüm: [v1.8.0](https://github.com/idriskatar/F1/releases/latest)**
+**En son sürüm: [v1.8.1](https://github.com/idriskatar/F1/releases/latest)**
 
 | Platform | Kurulum | Taşınabilir |
 | --- | --- | --- |
-| Windows | [F1-Tracker-Setup-v1.8.0.exe](https://github.com/idriskatar/F1/releases/download/v1.8.0/F1-Tracker-Setup-v1.8.0.exe) | [zip](https://github.com/idriskatar/F1/releases/download/v1.8.0/F1-Tracker-Windows-v1.8.0.zip) |
-| Linux | [f1-tracker_1.8.0_amd64.deb](https://github.com/idriskatar/F1/releases/download/v1.8.0/f1-tracker_1.8.0_amd64.deb) | [tar.gz](https://github.com/idriskatar/F1/releases/download/v1.8.0/F1-Tracker-Linux-v1.8.0.tar.gz) |
-| macOS | [F1-Tracker-v1.8.0.dmg](https://github.com/idriskatar/F1/releases/download/v1.8.0/F1-Tracker-v1.8.0.dmg) | [zip](https://github.com/idriskatar/F1/releases/download/v1.8.0/F1-Tracker-macOS-v1.8.0.zip) |
-| Android | [F1-Tracker-Android-v1.8.0.apk](https://github.com/idriskatar/F1/releases/download/v1.8.0/F1-Tracker-Android-v1.8.0.apk) | — |
+| Windows | [F1-Tracker-Setup-v1.8.1.exe](https://github.com/idriskatar/F1/releases/download/v1.8.1/F1-Tracker-Setup-v1.8.1.exe) | [zip](https://github.com/idriskatar/F1/releases/download/v1.8.1/F1-Tracker-Windows-v1.8.1.zip) |
+| Linux | [f1-tracker_1.8.1_amd64.deb](https://github.com/idriskatar/F1/releases/download/v1.8.1/f1-tracker_1.8.1_amd64.deb) | [tar.gz](https://github.com/idriskatar/F1/releases/download/v1.8.1/F1-Tracker-Linux-v1.8.1.tar.gz) |
+| macOS | [F1-Tracker-v1.8.1.dmg](https://github.com/idriskatar/F1/releases/download/v1.8.1/F1-Tracker-v1.8.1.dmg) | [zip](https://github.com/idriskatar/F1/releases/download/v1.8.1/F1-Tracker-macOS-v1.8.1.zip) |
+| Android | [F1-Tracker-Android-v1.8.1.apk](https://github.com/idriskatar/F1/releases/download/v1.8.1/F1-Tracker-Android-v1.8.1.apk) | — |
 
-Windows `setup.exe` kullanıcı bazında kurulum yapar; Linux `.deb` için `sudo apt install ./f1-tracker_1.8.0_amd64.deb`; macOS `.dmg` uygulamayı Applications klasörüne sürükleyerek kurulur.
+Windows `setup.exe` kullanıcı bazında kurulum yapar; Linux `.deb` için `sudo apt install ./f1-tracker_1.8.1_amd64.deb`; macOS `.dmg` uygulamayı Applications klasörüne sürükleyerek kurulur.
 
 Tüm sürümler ve notlar: [GitHub Releases](https://github.com/idriskatar/F1/releases) · [CHANGELOG](CHANGELOG.md)
 
@@ -61,6 +61,8 @@ Bu akışlar üçüncü tarafların hizmetidir; adres veya kullanım koşulları
 Jolpica ücretsiz ve açık kaynaklıdır; bağımsız gönüllülerce işletilir. Erişim sınırı, kesinti veya API değişikliği olabilir. Uygulama bu durumlarda varsa yerel önbelleği kullanır. Uygulamaya ücretli API, abonelik veya zorunlu hosting eklenmemiştir.
 
 OpenF1, 2023 sezonundan itibaren tarihsel seans verisini kimlik doğrulama olmadan sunar. Replay verisini bu API'den uygulama değil, GitHub Actions iş akışı (`tool/replay/build_replay.py`) üretir; yalnızca bitmiş yarışlar işlenir. Kaynak/API koşulları değişebilir. Ayrıntılar için [docs/replay-pipeline.md](docs/replay-pipeline.md).
+
+Android APK'leri kalıcı bir release keystore ile imzalanır ve her sürümde artan `versionCode` kullanır; böylece kaldırmadan üstüne kurulum yapılabilir. Anahtar üretimi ve GitHub secret adları [docs/android-signing.md](docs/android-signing.md) dosyasında.
 
 ## Bilgisayarda çalıştırma
 

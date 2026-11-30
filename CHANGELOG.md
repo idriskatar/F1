@@ -2,6 +2,13 @@
 
 Bu dosya kullanıcıya görünen sürüm geçmişini tutar. Sürüm numarası `pubspec.yaml` ve `lib/core/app_info.dart` ile eşleşir.
 
+## [1.8.1] - 2026-11-30
+
+### Değiştirildi
+- Android APK artık kalıcı release keystore ile imzalanıyor ve `versionCode` her sürümde artıyor; kaldırmadan üstüne kurulum mümkün.
+- İmza anahtarı üretim betiği, GitHub secret rehberi ve `.gitignore` kuralları eklendi.
+- Kullanıcı arayüzü değişmedi; sürüm yalnızca imza/güncelleme altyapısı içindir.
+
 ## [1.8.0] - 2026-11-30
 
 ### Değiştirildi

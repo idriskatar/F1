@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  VERSION: 1.8.0
+  VERSION: 1.8.1
 
 jobs:
   windows:
@@ -176,7 +176,72 @@ jobs:
           path.write_text(content)
           PY
       - run: flutter pub get
-      - run: flutter build apk --release
+      - name: Restore Android release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64}" ] || [ -z "${STORE_PASSWORD}" ] || [ -z "${KEY_ALIAS}" ] || [ -z "${KEY_PASSWORD}" ]; then
+            echo "::error::Android imza secret'leri eksik (ANDROID_KEYSTORE_BASE64 / PASSWORD / KEY_ALIAS / KEY_PASSWORD)."
+            echo "::error::Bu sürümden itibaren APK imzalanmadan yayinlanamaz. Bkz. docs/android-signing.md"
+            exit 1
+          fi
+          KEYSTORE="${RUNNER_TEMP}/f1-tracker-release.jks"
+          echo "${KEYSTORE_BASE64}" | base64 --decode > "${KEYSTORE}"
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          root = Path.cwd()
+          keystore = os.environ['RUNNER_TEMP'] + '/f1-tracker-release.jks'
+          props = root / 'android' / 'key.properties'
+          props.write_text(
+              "storePassword=" + os.environ['STORE_PASSWORD'] + "\n"
+              "keyPassword=" + os.environ['KEY_PASSWORD'] + "\n"
+              "keyAlias=" + os.environ['KEY_ALIAS'] + "\n"
+              "storeFile=" + keystore + "\n",
+              encoding='utf-8',
+          )
+          build = root / 'android' / 'app' / 'build.gradle'
+          if build.exists():
+              text = build.read_text()
+              if 'signingConfigs' not in text:
+                  signing = (
+                      "    signingConfigs {\n"
+                      "        release {\n"
+                      "            storeFile file(keystoreProperties['storeFile'])\n"
+                      "            storePassword keystoreProperties['storePassword']\n"
+                      "            keyAlias keystoreProperties['keyAlias']\n"
+                      "            keyPassword keystoreProperties['keyPassword']\n"
+                      "        }\n"
+                      "    }\n"
+                  )
+                  text = text.replace('    defaultConfig {', signing + '    defaultConfig {', 1)
+                  text = text.replace(
+                      'release {\n            signingConfig signingConfigs.debug',
+                      'release {\n            signingConfig signingConfigs.release',
+                      1,
+                  )
+                  build.write_text(text)
+         PY
+      - name: Build signed Android APK (increasing versionCode)
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: flutter build apk --release --build-number "$BUILD_NUMBER"
+      - name: Verify APK signature
+        env:
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          APKSIGNER=$(find "$SDK/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          "$APKSIGNER" verify --print-certs "$APK"
+          OWNER=$("$APKSIGNER" verify --print-certs "$APK" | grep -m1 'Signer #1 certificate DN:' || true)
+          echo "APK signer: ${OWNER}"
+          echo "APK signed and verified for release."
       - uses: actions/upload-artifact@v6
         with:
           name: android
