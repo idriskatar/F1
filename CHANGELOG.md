@@ -2,6 +2,12 @@
 
 Bu dosya kullanıcıya görünen sürüm geçmişini tutar. Sürüm numarası `pubspec.yaml` ve `lib/core/app_info.dart` ile eşleşir.
 
+## [1.8.3] - 2026-12-01
+
+### Değiştirildi
+- Yayın hattının doğrulanması için sürüm numarası güncellendi.
+- Kullanıcı arayüzü değişmedi.
+
 ## [1.8.2] - 2026-11-30
 
 ### Düzeltildi
