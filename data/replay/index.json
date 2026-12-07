@@ -3,6 +3,19 @@
   "sessions": [
     {
       "year": 2026,
+      "round": 23,
+      "session": "R",
+      "name": "United Arab Emirates",
+      "country": "United Arab Emirates",
+      "circuit": "Yas Marina Circuit",
+      "file": "2026/r23-R.json.gz",
+      "bytes": 1934489,
+      "duration": 5343.3,
+      "hz": 2,
+      "generatedAt": "2026-12-07T00:21:41Z"
+    },
+    {
+      "year": 2026,
       "round": 22,
       "session": "R",
       "name": "Qatar",
