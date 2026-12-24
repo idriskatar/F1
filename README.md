@@ -4,16 +4,16 @@ Kişisel kullanım için hazırlanmış, premium koyu temalı Android/iOS ve Win
 
 ## İndir
 
-**En son sürüm: [v1.8.3](https://github.com/idriskatar/F1/releases/latest)**
+**En son sürüm: [v1.9.0](https://github.com/idriskatar/F1/releases/latest)**
 
 | Platform | Kurulum | Taşınabilir |
 | --- | --- | --- |
-| Windows | [F1-Tracker-Setup-v1.8.3.exe](https://github.com/idriskatar/F1/releases/download/v1.8.3/F1-Tracker-Setup-v1.8.3.exe) | [zip](https://github.com/idriskatar/F1/releases/download/v1.8.3/F1-Tracker-Windows-v1.8.3.zip) |
-| Linux | [f1-tracker_1.8.3_amd64.deb](https://github.com/idriskatar/F1/releases/download/v1.8.3/f1-tracker_1.8.3_amd64.deb) | [tar.gz](https://github.com/idriskatar/F1/releases/download/v1.8.3/F1-Tracker-Linux-v1.8.3.tar.gz) |
-| macOS | [F1-Tracker-v1.8.3.dmg](https://github.com/idriskatar/F1/releases/download/v1.8.3/F1-Tracker-v1.8.3.dmg) | [zip](https://github.com/idriskatar/F1/releases/download/v1.8.3/F1-Tracker-macOS-v1.8.3.zip) |
-| Android | [F1-Tracker-Android-v1.8.3.apk](https://github.com/idriskatar/F1/releases/download/v1.8.3/F1-Tracker-Android-v1.8.3.apk) | — |
+| Windows | [F1-Tracker-Setup-v1.9.0.exe](https://github.com/idriskatar/F1/releases/download/v1.9.0/F1-Tracker-Setup-v1.9.0.exe) | [zip](https://github.com/idriskatar/F1/releases/download/v1.9.0/F1-Tracker-Windows-v1.9.0.zip) |
+| Linux | [f1-tracker_1.9.0_amd64.deb](https://github.com/idriskatar/F1/releases/download/v1.9.0/f1-tracker_1.9.0_amd64.deb) | [tar.gz](https://github.com/idriskatar/F1/releases/download/v1.9.0/F1-Tracker-Linux-v1.9.0.tar.gz) |
+| macOS | [F1-Tracker-v1.9.0.dmg](https://github.com/idriskatar/F1/releases/download/v1.9.0/F1-Tracker-v1.9.0.dmg) | [zip](https://github.com/idriskatar/F1/releases/download/v1.9.0/F1-Tracker-macOS-v1.9.0.zip) |
+| Android | [F1-Tracker-Android-v1.9.0.apk](https://github.com/idriskatar/F1/releases/download/v1.9.0/F1-Tracker-Android-v1.9.0.apk) | — |
 
-Windows `setup.exe` kullanıcı bazında kurulum yapar; Linux `.deb` için `sudo apt install ./f1-tracker_1.8.3_amd64.deb`; macOS `.dmg` uygulamayı Applications klasörüne sürükleyerek kurulur.
+Windows `setup.exe` kullanıcı bazında kurulum yapar; Linux `.deb` için `sudo apt install ./f1-tracker_1.9.0_amd64.deb`; macOS `.dmg` uygulamayı Applications klasörüne sürükleyerek kurulur.
 
 Tüm sürümler ve notlar: [GitHub Releases](https://github.com/idriskatar/F1/releases) · [CHANGELOG](CHANGELOG.md)
 

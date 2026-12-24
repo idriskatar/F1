@@ -589,6 +589,36 @@ class ReplayData {
   /// [lap] turunun başladığı an (sn); tur bilinmiyorsa null.
   double? lapStartTime(int lap) => lap >= 1 && lap <= lapStarts.length ? lapStarts[lap - 1] : null;
 
+  /// Pozisyon grafiğindeki toplam tur sayısı.
+  int get lapChartLapCount => math.max(totalLaps, lapStarts.length);
+
+  /// [driver] için başlangıç (indeks 0) ve her turun sonundaki (1..lapChartLapCount) sıra.
+  /// Canlı sıra geçmişi yoksa boş liste döner. Yarıştan çekilen pilotun son turundan sonrası null olur.
+  List<int?> lapPositionsFor(ReplayDriver driver) {
+    final laps = lapChartLapCount;
+    if (!hasLivePositions || laps <= 0 || driver.positionLog.isEmpty) return const [];
+    final startTime = lapStarts.isNotEmpty ? lapStarts.first : 0.0;
+    final lastRecordedLap = driver.laps.isNotEmpty ? driver.laps.last.number : null;
+    final retired = driver.position == null && lastRecordedLap != null;
+    final result = <int?>[driver.rankAt(startTime)];
+    for (var lap = 1; lap <= laps; lap++) {
+      if (retired && lap > lastRecordedLap) {
+        result.add(null);
+        continue;
+      }
+      final sampleTime = lap < lapStarts.length
+          ? math.max(0.0, lapStarts[lap] - 0.05)
+          : duration;
+      result.add(driver.rankAt(sampleTime));
+    }
+    return result;
+  }
+
+  /// [code] pilotunun pit yaptığı tur numaraları.
+  Set<int> pitLapsFor(String code) => {
+        for (final pit in pitsByDriver[code] ?? const <ReplayPit>[]) pit.lap,
+      };
+
   /// Geri/ileri tur atlama hedefi. Geri giderken tur başından 3 sn'den fazla geçtiyse
   /// önce o turun başına döner; ileri giderken son turdan sonra yarış sonuna gider.
   double lapJumpTarget(double t, {required bool forward}) {

@@ -320,4 +320,17 @@ void main() {
     expect(old.hasGaps, isFalse);
     expect(old.gapBetween(old.drivers[0], old.drivers[1], 7), isNull);
   });
+
+  test('lapPositionsFor tur bazlı sıralama serisini ve DNF bitişini doğru üretir', () {
+    expect(data.lapChartLapCount, 3);
+    // AAA tüm turlarda lider
+    expect(data.lapPositionsFor(data.driverByCode('AAA')!), [1, 1, 1, 1]);
+    // BBB 2. turda (t=30) 3. sıraya düşer, CCC 2. sıraya çıkar
+    expect(data.lapPositionsFor(data.driverByCode('BBB')!), [2, 2, 3, 3]);
+    expect(data.lapPositionsFor(data.driverByCode('CCC')!), [3, 3, 2, 2]);
+    // DDD 2. turdan sonra yarıştan çekilir (position: null)
+    expect(data.lapPositionsFor(data.driverByCode('DDD')!), [4, 4, 4, null]);
+    expect(data.pitLapsFor('BBB'), {2});
+    expect(data.pitLapsFor('AAA'), isEmpty);
+  });
 }

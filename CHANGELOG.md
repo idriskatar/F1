@@ -2,6 +2,15 @@
 
 Bu dosya kullanıcıya görünen sürüm geçmişini tutar. Sürüm numarası `pubspec.yaml` ve `lib/core/app_info.dart` ile eşleşir.
 
+## [1.9.0] - 2026-12-24
+
+### Eklendi
+- Replay içinde **Pozisyon Değişim Grafiği (Lap Chart)**: tüm pilotların tur tur sıralama değişimi, SC / VSC / kırmızı bayrak bantları, pit stop işaretleri, pilot vurgulama ve seçili pilot özet kartı.
+- Gelişmiş otomatik güncelleme deneyimi: açılışta sessiz sürüm kontrolü, kapatılabilir bildirim şeridi, sürüm notları ve platforma uygun kurulum paketi (`.exe`, `.apk`, `.deb`, `.dmg`) için doğrudan indirme bağlantısı.
+
+### Temizlendi
+- Kök dizindeki kullanılmayan HTML taslakları ve tek seferlik Monaco 2026 betik/workflow dosyaları kaldırıldı.
+
 ## [1.8.3] - 2026-12-01
 
 ### Değiştirildi

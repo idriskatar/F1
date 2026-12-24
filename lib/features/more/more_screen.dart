@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_info.dart';
 import '../../core/services/update_service.dart';
 import '../../core/theme/app_theme.dart';
-import '../../shared/open_url.dart';
 import '../../shared/widgets/responsive.dart';
+import '../../shared/widgets/update_dialog.dart';
 import '../settings/settings_screen.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -415,26 +415,7 @@ class _UpdateCheckerState extends State<_UpdateChecker> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Güncel sürümdesiniz (v$appVersion)')));
       return;
     }
-    showDialog<void>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text('Yeni sürüm: v${info.version}'),
-        content: SingleChildScrollView(
-          child: Text(info.notes.isEmpty ? 'Yeni sürüm yayımlandı.' : info.notes, style: const TextStyle(fontSize: 12)),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Kapat')),
-          FilledButton(
-            onPressed: () async {
-              final navigator = Navigator.of(context);
-              await openExternalUrl(info.url);
-              if (mounted) navigator.pop();
-            },
-            child: const Text('İndir'),
-          ),
-        ],
-      ),
-    );
+    await showUpdateDialog(context, info);
   }
 
   @override

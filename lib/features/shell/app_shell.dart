@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/services/update_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/remote/jolpica_repository.dart';
 import '../../data/remote/news_repository.dart';
@@ -13,10 +14,21 @@ import '../news/news_screen.dart';
 import '../replay/replay_screen.dart';
 import '../results/results_screen.dart';
 import '../../shared/widgets/responsive.dart';
+import '../../shared/widgets/update_dialog.dart';
 import 'shell_page_opener.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, this.repository, this.newsRepository, this.replayRepository, this.clock, this.themeId = 'dark', this.onThemeChanged});
+  const AppShell({
+    super.key,
+    this.repository,
+    this.newsRepository,
+    this.replayRepository,
+    this.clock,
+    this.themeId = 'dark',
+    this.onThemeChanged,
+    this.autoCheckUpdate = false,
+    this.updateChecker,
+  });
 
   final JolpicaRepository? repository;
   final NewsRepository? newsRepository;
@@ -24,6 +36,12 @@ class AppShell extends StatefulWidget {
   final DateTime Function()? clock;
   final String themeId;
   final ValueChanged<String>? onThemeChanged;
+
+  /// true ise açılışta sessizce yeni sürüm kontrolü yapılır.
+  final bool autoCheckUpdate;
+
+  /// Testlerde sahte güncelleme yanıtı vermek için; boşsa [checkForUpdate] kullanılır.
+  final Future<UpdateInfo?> Function()? updateChecker;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -44,6 +62,9 @@ class _AppShellState extends State<AppShell> {
   /// Masaüstünde alt sayfalar (yarış detayı, Ayarlar) sol rayın sağında açılır.
   Widget? _subPage;
 
+  /// Açılışta yeni sürüm bulunduysa şeritte gösterilir; kullanıcı kapatınca null olur.
+  UpdateInfo? _availableUpdate;
+
   @override
   void initState() {
     super.initState();
@@ -56,6 +77,18 @@ class _AppShellState extends State<AppShell> {
 
     // Masaüstünde pencere odağı nerede olursa olsun klavye kısayolları çalışsın.
     HardwareKeyboard.instance.addHandler(_handleKeyEvent);
+
+    if (widget.autoCheckUpdate || widget.updateChecker != null) {
+      _checkStartupUpdate();
+    }
+  }
+
+  Future<void> _checkStartupUpdate() async {
+    final checker = widget.updateChecker ?? checkForUpdate;
+    final info = await checker();
+    if (mounted && info != null) {
+      setState(() => _availableUpdate = info);
+    }
   }
 
   /// Dar pencerelerde (telefon) alt gezinme çubuğu, geniş pencerelerde yan ray kullanılır.
@@ -127,10 +160,10 @@ class _AppShellState extends State<AppShell> {
         _openMore();
       }
     } else if (event.logicalKey == LogicalKeyboardKey.escape) {
-      if (_subPage != null) {
-        setState(() => _subPage = null);
-      } else if (hasSubRoute) {
+      if (Navigator.maybeOf(context)?.canPop() ?? false) {
         Navigator.of(context).maybePop();
+      } else if (_subPage != null) {
+        setState(() => _subPage = null);
       } else if (_index != 0) {
         _selectTab(0);
       }
@@ -208,7 +241,15 @@ class _AppShellState extends State<AppShell> {
                 ]),
               ),
         body: isMobile
-            ? IndexedStack(index: _index, children: _screens())
+            ? Column(children: [
+                if (_availableUpdate != null)
+                  UpdateBanner(
+                    info: _availableUpdate!,
+                    onInspect: () => showUpdateDialog(context, _availableUpdate!),
+                    onDismiss: () => setState(() => _availableUpdate = null),
+                  ),
+                Expanded(child: IndexedStack(index: _index, children: _screens())),
+              ])
             : Padding(
                 // Kartların ve menünün dört yanında dengeli boşluk; başlık çubuğuna yapışmaz.
                 padding: const EdgeInsets.all(12),
@@ -221,10 +262,22 @@ class _AppShellState extends State<AppShell> {
                     infoCard: railInfo,
                   ),
                   const VerticalDivider(width: 1, thickness: 1),
-                  Expanded(child: ShellPageOpener(
-                    open: _openPage,
-                    child: _subPage != null ? _subPage! : IndexedStack(index: _index, children: _screens()),
-                  )),
+                  Expanded(
+                    child: Column(children: [
+                      if (_availableUpdate != null)
+                        UpdateBanner(
+                          info: _availableUpdate!,
+                          onInspect: () => showUpdateDialog(context, _availableUpdate!),
+                          onDismiss: () => setState(() => _availableUpdate = null),
+                        ),
+                      Expanded(
+                        child: ShellPageOpener(
+                          open: _openPage,
+                          child: _subPage != null ? _subPage! : IndexedStack(index: _index, children: _screens()),
+                        ),
+                      ),
+                    ]),
+                  ),
                 ]),
               ),
         bottomNavigationBar: isMobile

@@ -10,6 +10,7 @@ import '../../core/models/replay_models.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/remote/replay_repository.dart';
 import '../shell/shell_page_opener.dart';
+import 'replay_lap_chart.dart';
 import 'replay_panel.dart';
 import 'replay_strategy.dart';
 import '../../shared/widgets/section_title.dart';
@@ -383,6 +384,14 @@ class _ReplayPlayerScreenState extends State<ReplayPlayerScreen> {
               }
             };
           }
+          VoidCallback? openLapChart;
+          if (data != null && data.hasLivePositions && data.lapChartLapCount > 0) {
+            openLapChart = () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => ReplayLapChartScreen(data: data)),
+              );
+            };
+          }
           final Widget body;
           if (snapshot.connectionState == ConnectionState.waiting) {
             body = const _Message(icon: Icons.downloading_rounded, text: 'Replay verisi hazırlanıyor…');
@@ -393,7 +402,13 @@ class _ReplayPlayerScreenState extends State<ReplayPlayerScreen> {
               action: FilledButton(onPressed: _retry, child: const Text('Tekrar dene')),
             );
           } else {
-            body = _ReplayView(data: data, landscape: landscape, title: widget.entry.name, onOpenStrategy: openStrategy);
+            body = _ReplayView(
+              data: data,
+              landscape: landscape,
+              title: widget.entry.name,
+              onOpenStrategy: openStrategy,
+              onOpenLapChart: openLapChart,
+            );
           }
           if (widget.embedded) return body;
           return Scaffold(
@@ -402,6 +417,12 @@ class _ReplayPlayerScreenState extends State<ReplayPlayerScreen> {
                 : AppBar(
                     title: Text(widget.entry.name),
                     actions: [
+                      if (openLapChart != null)
+                        IconButton(
+                          tooltip: 'Pozisyon grafiği',
+                          icon: const Icon(Icons.show_chart_rounded),
+                          onPressed: openLapChart,
+                        ),
                       if (openStrategy != null)
                         IconButton(
                           tooltip: 'Lastik stratejisi',
@@ -421,7 +442,13 @@ class _ReplayPlayerScreenState extends State<ReplayPlayerScreen> {
 bool _useLandscape(Size size) => size.width >= 700 && size.width > size.height * 1.15;
 
 class _ReplayView extends StatefulWidget {
-  const _ReplayView({required this.data, this.landscape = false, this.title = '', this.onOpenStrategy});
+  const _ReplayView({
+    required this.data,
+    this.landscape = false,
+    this.title = '',
+    this.onOpenStrategy,
+    this.onOpenLapChart,
+  });
 
   final ReplayData data;
 
@@ -431,6 +458,7 @@ class _ReplayView extends StatefulWidget {
   /// Yatayda üst satırda gösterilen yarış adı (AppBar yok).
   final String title;
   final VoidCallback? onOpenStrategy;
+  final VoidCallback? onOpenLapChart;
 
   @override
   State<_ReplayView> createState() => _ReplayViewState();
@@ -613,6 +641,13 @@ class _ReplayViewState extends State<_ReplayView> with SingleTickerProviderState
             Expanded(
               child: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             ),
+            if (widget.onOpenLapChart != null)
+              IconButton(
+                tooltip: 'Pozisyon grafiği',
+                visualDensity: VisualDensity.compact,
+                onPressed: widget.onOpenLapChart,
+                icon: const Icon(Icons.show_chart_rounded),
+              ),
             if (widget.onOpenStrategy != null)
               IconButton(
                 tooltip: 'Lastik stratejisi',
@@ -712,6 +747,25 @@ class _ReplayViewState extends State<_ReplayView> with SingleTickerProviderState
                 ),
                 const SizedBox(width: 8),
                 Text(_clock(t), style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                const Spacer(),
+                if (data.hasLivePositions && data.lapChartLapCount > 0)
+                  InkWell(
+                    key: const Key('replay-open-lap-chart'),
+                    borderRadius: BorderRadius.circular(6),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ReplayLapChartScreen(data: data, initialSelected: _selected),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.show_chart_rounded, size: 14, color: AppColors.red),
+                        const SizedBox(width: 4),
+                        Text('Pozisyon grafiği', style: TextStyle(color: AppColors.muted, fontSize: 10.5, fontWeight: FontWeight.w800)),
+                      ]),
+                    ),
+                  ),
               ]),
             ),
             const SizedBox(height: 4),

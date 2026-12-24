@@ -480,4 +480,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(colorOfRow(), isNot(before)); // seçili satır vurgulanır
   });
+
+  testWidgets('AppBar düğmesi pozisyon grafiğini açar ve pilot seçimi özeti gösterir', (tester) async {
+    await openPlayer(tester);
+
+    await tester.tap(find.byTooltip('Pozisyon grafiği'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pozisyon grafiği · Test Grand Prix'), findsOneWidget);
+    expect(find.byKey(const Key('lap-chart-canvas')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('lap-chart-chip-CCC')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('lap-chart-summary')), findsOneWidget);
+    expect(find.text('CCC · Charlie'), findsOneWidget);
+    expect(find.text('P3 → P2'), findsOneWidget);
+    expect(find.text('+1'), findsOneWidget);
+    expect(find.text('En iyi P2 · En düşük P3'), findsOneWidget);
+  });
+
+  testWidgets('masaüstü replay başlığındaki düğme pozisyon grafiğini açar', (tester) async {
+    tester.view.physicalSize = const Size(1200, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(host(FakeReplayRepository(index: const ReplayIndex([entry]), data: loadData())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Test Grand Prix'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('replay-open-lap-chart')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pozisyon grafiği · Test Grand Prix'), findsOneWidget);
+    // Masaüstünde varsayılan seçili pilot (AAA) ile açılır.
+    expect(find.byKey(const Key('lap-chart-summary')), findsOneWidget);
+    expect(find.text('AAA · Alpha'), findsOneWidget);
+  });
 }

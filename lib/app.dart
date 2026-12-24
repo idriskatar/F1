@@ -82,7 +82,15 @@ class _F1TrackerAppState extends State<F1TrackerApp> {
       debugShowCheckedModeBanner: false,
       scrollBehavior: const _AppScrollBehavior(),
       theme: AppTheme.forId(_themeId),
-      home: AppShell(repository: widget.repository, newsRepository: widget.newsRepository, replayRepository: widget.replayRepository, clock: widget.clock, themeId: _themeId, onThemeChanged: _setTheme),
+      home: AppShell(
+        repository: widget.repository,
+        newsRepository: widget.newsRepository,
+        replayRepository: widget.replayRepository,
+        clock: widget.clock,
+        themeId: _themeId,
+        onThemeChanged: _setTheme,
+        autoCheckUpdate: widget.repository == null,
+      ),
     );
   }
 }
