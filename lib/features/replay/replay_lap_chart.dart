@@ -341,7 +341,7 @@ class _LapChartPainter extends CustomPainter {
         text: TextSpan(text: label, style: TextStyle(color: labelColor, fontSize: 9.5, fontWeight: FontWeight.w700)),
         textDirection: TextDirection.ltr,
       )..layout();
-      final x = (geo.xOf(mark) - tp.width / 2).clamp(0.0, math.max(0.0, size.width - tp.width));
+      final x = (geo.xOf(mark) - tp.width / 2).clamp(0.0, math.max(0.0, size.width - tp.width)).toDouble();
       tp.paint(canvas, Offset(x, size.height - _ChartGeometry.bottomPad + 6));
     }
 
