@@ -58,6 +58,7 @@ void main() {
             ],
           }),
           200,
+          headers: const {'content-type': 'application/json; charset=utf-8'},
         ));
 
     final info = await checkForUpdate(client: client, currentVersion: '1.8.3', platform: 'windows');

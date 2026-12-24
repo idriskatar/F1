@@ -93,7 +93,7 @@ Future<UpdateInfo?> checkForUpdate({
       headers: const {'Accept': 'application/vnd.github+json', 'User-Agent': 'f1-tracker'},
     );
     if (response.statusCode != 200) return null;
-    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    final data = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     final tag = (data['tag_name'] as String?)?.replaceFirst(RegExp(r'^v'), '').trim() ?? '';
     if (tag.isEmpty || !_isNewer(tag, currentVersion ?? appVersion)) return null;
 
